@@ -1,0 +1,112 @@
+<div class="page">
+  <app-page-header title="Staff Directory" icon="users" [subtitle]="(page()?.total ?? 0).toLocaleString() + ' officers on the nominal roll'">
+    <button class="btn" (click)="export()" [disabled]="exporting()">
+      @if (exporting()) { <span class="spin"></span> } @else { <app-icon name="download" [size]="16" /> } Export CSV
+    </button>
+    @if (auth.canManageStaff()) { <a class="btn primary" routerLink="/staff/new"><app-icon name="user-plus" [size]="16" /> Add officer</a> }
+  </app-page-header>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="search input-icon">
+        <app-icon name="search" [size]="16" />
+        <input class="input" placeholder="Name, file no., IPPIS no., phone or email" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" />
+      </div>
+      <button class="btn" [class.primary]="showFilters()" (click)="showFilters.set(!showFilters())">
+        <app-icon name="filter" [size]="16" /> Filters @if (activeFilters()) { <span class="pill">{{ activeFilters() }}</span> }
+      </button>
+      <select class="input sort" [(ngModel)]="f['sort']" (ngModelChange)="load(1)">
+        <option value="last_name">Surname A–Z</option>
+        <option value="-grade_level_id">Grade level (high → low)</option>
+        <option value="grade_level_id">Grade level (low → high)</option>
+        <option value="date_of_first_appointment">Longest serving</option>
+        <option value="-date_of_first_appointment">Newest appointments</option>
+        <option value="date_of_birth">Oldest first</option>
+      </select>
+      <span class="spacer"></span>
+      <div class="seg">
+        <button [class.on]="view() === 'grid'" (click)="setView('grid')" aria-label="Grid view"><app-icon name="grid" [size]="16" /></button>
+        <button [class.on]="view() === 'table'" (click)="setView('table')" aria-label="Table view"><app-icon name="list" [size]="16" /></button>
+      </div>
+    </div>
+
+    @if (showFilters() && lookups(); as l) {
+      <div class="filters">
+        <select class="input" [(ngModel)]="f['ministry_id']" (ngModelChange)="load(1)">
+          <option value="">All MDAs</option>
+          @for (m of l.ministries; track m.id) { <option [value]="m.id">{{ m.acronym ? m.acronym + ' — ' : '' }}{{ m.name }}</option> }
+        </select>
+        <select class="input" [(ngModel)]="f['cadre_id']" (ngModelChange)="load(1)">
+          <option value="">All cadres</option>
+          @for (c of l.cadres; track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+        </select>
+        <select class="input" [(ngModel)]="f['grade_category']" (ngModelChange)="load(1)">
+          <option value="">All grade categories</option>
+          @for (c of ['Junior', 'Senior', 'Management']; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+        <select class="input" [(ngModel)]="f['zone_id']" (ngModelChange)="load(1)">
+          <option value="">All zones</option>
+          @for (z of l.zones; track z.id) { <option [value]="z.id">{{ z.name }}</option> }
+        </select>
+        <select class="input" [(ngModel)]="f['gender']" (ngModelChange)="load(1)">
+          <option value="">Any gender</option><option>Male</option><option>Female</option>
+        </select>
+        <select class="input" [(ngModel)]="f['employment_status']" (ngModelChange)="load(1)">
+          <option value="">Any status</option>
+          @for (s of l.employment_statuses; track s) { <option>{{ s }}</option> }
+        </select>
+        <button class="btn ghost" (click)="reset()"><app-icon name="refresh" [size]="15" /> Reset</button>
+      </div>
+    }
+
+    @if (loading() && !page()) {
+      <app-skeleton-rows [count]="8" />
+    } @else if (page()?.data?.length) {
+      @if (view() === 'grid') {
+        <div class="cards" [class.dim]="loading()">
+          @for (e of page()!.data; track e.id; let i = $index) {
+            <a class="staff-card" [routerLink]="['/staff', e.id]" [style.--i]="i">
+              <div class="sc-top">
+                <app-status [value]="e.employment_status" />
+                <span class="gl">{{ e.grade_level?.name }}</span>
+              </div>
+              <app-avatar [seed]="e.id" [gender]="e.gender" [photo]="e.photo_url" [size]="84" [ring]="true" />
+              <h4>{{ e.title }} {{ e.full_name }}</h4>
+              <p class="desig">{{ e.designation?.name }}</p>
+              <div class="sc-meta">
+                <span><app-icon name="landmark" [size]="13" /> {{ e.ministry?.acronym || e.ministry?.name }}</span>
+                <span><app-icon name="map" [size]="13" /> {{ e.state?.name }}</span>
+              </div>
+              <div class="sc-foot"><span class="mono">{{ e.file_no }}</span><span>{{ e.years_in_service }} yrs service</span></div>
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="table-wrap" [class.dim]="loading()">
+          <table class="table">
+            <thead><tr><th>Officer</th><th>File / IPPIS</th><th>MDA</th><th>Designation</th><th>GL</th><th>State</th><th>Retires</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (e of page()!.data; track e.id; let i = $index) {
+                <tr class="clickable" [routerLink]="['/staff', e.id]" [style.--i]="i">
+                  <td><div class="row"><app-avatar [seed]="e.id" [gender]="e.gender" [photo]="e.photo_url" [size]="36" /><div><div class="strong">{{ e.title }} {{ e.full_name }}</div><div class="tiny muted">{{ e.email }}</div></div></div></td>
+                  <td><div class="mono">{{ e.file_no }}</div><div class="tiny muted mono">{{ e.ippis_no }}</div></td>
+                  <td>{{ e.ministry?.acronym || e.ministry?.name }}</td>
+                  <td class="truncate" style="max-width:220px">{{ e.designation?.name }}</td>
+                  <td><span class="badge plain" style="--c: var(--green-600)">{{ e.grade_level?.name }}</span></td>
+                  <td>{{ e.state?.name }}</td>
+                  <td class="nowrap">{{ date(e.retirement_date) }}</td>
+                  <td><app-status [value]="e.employment_status" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <app-paginator [page]="page()" (go)="load($event)" />
+    } @else {
+      <app-empty icon="users" title="No officers match your search" text="Try a different name, or clear the filters.">
+        <button class="btn" style="margin-top:14px" (click)="reset()">Clear filters</button>
+      </app-empty>
+    }
+  </div>
+</div>

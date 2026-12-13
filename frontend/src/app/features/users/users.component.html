@@ -1,0 +1,54 @@
+<div class="page">
+  <app-page-header title="Users & Roles" icon="shield" subtitle="Access control for the HRMS">
+    <button class="btn primary" (click)="open()"><app-icon name="plus" [size]="16" /> New user</button>
+  </app-page-header>
+
+  <div class="roles">
+    @for (r of roles; track r.key; let i = $index) {
+      <button class="role card hover reveal" [class.on]="f['role'] === r.key" [style.--c]="r.color" [style.--i]="i" (click)="f['role'] = f['role'] === r.key ? '' : r.key; load(1)">
+        <span class="n">{{ counts()[r.key] ?? 0 }}</span><b>{{ r.label }}</b><small>{{ r.desc }}</small>
+      </button>
+    }
+  </div>
+
+  <div class="card">
+    <div class="toolbar"><div class="search input-icon"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search name or email" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div></div>
+    @if (page()?.data?.length) {
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>User</th><th>Role</th><th>Linked officer</th><th>MDA</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (u of page()!.data; track u.id; let i = $index) {
+            <tr [style.--i]="i">
+              <td><div class="row"><app-avatar [seed]="u.employee?.id ?? u.id" [gender]="u.employee?.gender ?? 'Male'" [photo]="u.employee?.photo_url" [size]="36" /><div><div class="strong">{{ u.name }}</div><div class="tiny muted">{{ u.email }}</div></div></div></td>
+              <td><span class="badge" [style.--c]="role(u.role)?.color">{{ u.role_label }}</span></td>
+              <td class="small">{{ u.employee ? u.employee.file_no : '—' }}</td>
+              <td class="small">{{ u.ministry?.acronym || '—' }}</td>
+              <td class="small muted">{{ u.last_login_at ? timeAgo(u.last_login_at) : 'Never' }}</td>
+              <td><span class="small"><span class="dot" [style.background]="u.is_active ? 'var(--green-500)' : 'var(--muted)'"></span>{{ u.is_active ? 'Active' : 'Disabled' }}</span></td>
+              <td class="text-right nowrap">
+                <button class="btn ghost sm icon" (click)="open(u)" title="Edit"><app-icon name="edit" [size]="15" /></button>
+                @if (u.id !== auth.user()?.id) { <button class="btn ghost sm icon" (click)="toggle(u)" [title]="u.is_active ? 'Deactivate' : 'Activate'"><app-icon [name]="u.is_active ? 'lock' : 'key'" [size]="15" /></button> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+      <app-paginator [page]="page()" (go)="load($event)" />
+    } @else { <app-empty icon="shield" title="No users found" /> }
+  </div>
+
+  @if (editing(); as u) {
+    <app-modal [title]="$any(u).id ? 'Edit user' : 'New user account'" icon="shield" [width]="640" (close)="editing.set(null)">
+      <div class="form-grid">
+        <label class="field"><span>Full name <i class="req">*</i></span><input class="input" [class.invalid]="errors()['name']" [(ngModel)]="form['name']" /></label>
+        <label class="field"><span>Email <i class="req">*</i></span><input type="email" class="input" [class.invalid]="errors()['email']" [(ngModel)]="form['email']" placeholder="name@ohcsf.gov.ng" />@if (errors()['email']) {<small class="err">{{ errors()['email'] }}</small>}</label>
+        <label class="field"><span>Password {{ $any(u).id ? '(leave blank to keep)' : '*' }}</span><input type="password" class="input" [class.invalid]="errors()['password']" [(ngModel)]="form['password']" autocomplete="new-password" />@if (errors()['password']) {<small class="err">{{ errors()['password'] }}</small>}</label>
+        <label class="field"><span>MDA</span><select class="input" [(ngModel)]="form['ministry_id']"><option [ngValue]="null">—</option>@for (m of l()?.ministries ?? []; track m.id) {<option [ngValue]="m.id">{{ m.name }}</option>}</select></label>
+        <div class="field span-all"><span>Role</span><div class="rpick">@for (r of roles; track r.key) {<button type="button" [class.on]="form['role'] === r.key" [style.--c]="r.color" (click)="form['role'] = r.key"><b><span class="dot" [style.background]="r.color"></span>{{ r.label }}</b><small>{{ r.desc }}</small></button>}</div></div>
+        <div class="field span-all"><span>Linked officer (nominal roll)</span><app-employee-picker [(value)]="officer" /></div>
+        <label class="check"><input type="checkbox" [(ngModel)]="form['is_active']" /> Account active</label>
+      </div>
+      <ng-container footer><button class="btn" (click)="editing.set(null)">Cancel</button><button class="btn primary" (click)="save()">Save</button></ng-container>
+    </app-modal>
+  }
+</div>

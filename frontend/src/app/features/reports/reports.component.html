@@ -1,0 +1,64 @@
+<div class="page">
+  <app-page-header title="Reports &amp; Analytics" icon="bar-chart" subtitle="Deployment movement, turnaround, reporting compliance and biometric coverage">
+    <button class="btn no-print" (click)="print()"><app-icon name="printer" [size]="16" /> Print report</button>
+  </app-page-header>
+
+  <div class="card filters no-print">
+    <div class="presets">@for (p of presets; track p.k) { <button [class.on]="preset() === p.k" (click)="applyPreset(p.k)">{{ p.l }}</button> }</div>
+    <label class="field"><span>From</span><input type="date" class="input" [(ngModel)]="f.from" (change)="preset.set(''); load()" /></label>
+    <label class="field"><span>To</span><input type="date" class="input" [(ngModel)]="f.to" (change)="preset.set(''); load()" /></label>
+    <label class="field grow"><span>MDA</span><select class="input" [(ngModel)]="f.ministry_id" (ngModelChange)="load()"><option value="">All MDAs</option>@for (m of l()?.ministries ?? []; track m.id) {<option [value]="m.id">{{ m.name }}</option>}</select></label>
+    @if (loading()) { <span class="spin"></span> }
+  </div>
+
+  <div class="print-title">OHCSF Deployment Report · {{ ministryName() }} · {{ s()?.range?.from }} to {{ s()?.range?.to }}</div>
+
+  <div class="kpis" [class.dim]="loading()">
+    @for (k of kpis(); track k.l; let i = $index) {
+      <div class="kpi" [style.--c]="k.c" [style.--i]="i">
+        <span class="ki"><app-icon [name]="k.i" [size]="18" /></span>
+        <b [countUp]="k.v" [suffix]="k.s ?? ''" [decimals]="k.d ?? 0"></b><small>{{ k.l }}</small>
+      </div>
+    }
+  </div>
+
+  <div class="grid g-main">
+    <div class="card"><div class="card-head"><div><h3>Movement over time</h3><div class="sub">Deployments and re-deployments raised, with requests received</div></div></div>
+      <div class="card-body">@if (monthly(); as c) { <app-chart [config]="c" [height]="290" /> } @else { <p class="muted small">No data in this period.</p> }</div></div>
+    <div class="card"><div class="card-head"><div><h3>Status</h3><div class="sub">Where every case stands</div></div></div>
+      <div class="card-body">@if (status(); as c) { <app-chart [config]="c" [height]="290" /> }</div></div>
+  </div>
+
+  <div class="grid g-main">
+    <div class="card"><div class="card-head"><div><h3>Inflow vs outflow by MDA</h3><div class="sub">Approved moves into (green) and out of (orange) each MDA</div></div></div>
+      <div class="card-body">@if (flow(); as c) { <app-chart [config]="c" [height]="320" /> } @else { <p class="muted small">No approved movement in this period.</p> }</div></div>
+    <div class="card"><div class="card-head"><div><h3>Reporting compliance</h3><div class="sub">Officers reporting by their deadline</div></div></div>
+      <div class="card-body">@if (reporting(); as c) { <app-chart [config]="c" [height]="250" /> }
+        @if (s()?.totals; as t) { <div class="mini"><span>Avg. days from letter to reporting</span><b>{{ t.avg_days_to_report }}</b></div> }</div></div>
+  </div>
+
+  <div class="grid g-3">
+    <div class="card"><div class="card-head"><div><h3>By category</h3><div class="sub">General, special, compassionate…</div></div></div>
+      <div class="card-body">@if (category(); as c) { <app-chart [config]="c" [height]="260" /> }</div></div>
+    <div class="card"><div class="card-head"><div><h3>Why officers ask to move</h3><div class="sub">Re-deployment request reasons</div></div></div>
+      <div class="card-body">@if (reasons(); as c) { <app-chart [config]="c" [height]="260" /> } @else { <p class="muted small">No requests in this period.</p> }</div></div>
+    <div class="card"><div class="card-head"><div><h3>Duty states</h3><div class="sub">Where officers were posted</div></div></div>
+      <div class="card-body">@if (states(); as c) { <app-chart [config]="c" [height]="260" /> }</div></div>
+  </div>
+
+  <div class="grid g-main">
+    <div class="card"><div class="card-head"><div><h3>Biometric coverage by MDA</h3><div class="sub">Largest MDAs by staff strength</div></div></div>
+      <div class="card-body cov">
+        @for (c of s()?.coverage ?? []; track c.label; let i = $index) {
+          <div class="covrow" [style.--i]="i"><span class="cl">{{ c.label }}</span><div class="cbar"><i [style.width.%]="c.pct"></i></div><span class="cp">{{ c.pct }}%</span><span class="tiny muted">{{ c.captured }}/{{ c.staff }}</span></div>
+        }
+      </div></div>
+    <div class="card no-print"><div class="card-head"><div><h3>Export data</h3><div class="sub">CSV for the selected period and MDA</div></div></div>
+      <div class="card-body exports">
+        @for (d of datasets; track d.k) {
+          <button class="exp" [disabled]="!!exporting()" (click)="export(d.k)"><span class="ei"><app-icon [name]="d.i" [size]="18" /></span><span>{{ d.l }}</span>
+            @if (exporting() === d.k) { <span class="spin"></span> } @else { <app-icon name="download" [size]="16" /> }</button>
+        }
+      </div></div>
+  </div>
+</div>

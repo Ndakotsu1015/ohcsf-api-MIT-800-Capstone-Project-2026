@@ -1,0 +1,59 @@
+<div class="page">
+  <app-page-header title="Master Data" icon="database" subtitle="Reference tables used across the HRMS" />
+  <div class="layout">
+    <div class="card menu">
+      @for (e of entities; track e.key) {
+        <button [class.on]="current().key === e.key" (click)="select(e)"><app-icon [name]="e.icon" [size]="16" /> {{ e.label }}@if (current().key === e.key && page()) {<span>{{ page()!.total }}</span>}</button>
+      }
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div class="search input-icon"><app-icon name="search" [size]="16" /><input class="input" [placeholder]="'Search ' + current().label.toLowerCase()" [(ngModel)]="search" (ngModelChange)="searchChanged()" /></div>
+        @if (current().filter; as f) {
+          <select class="input" style="width:auto;max-width:280px" [(ngModel)]="filterVal" (ngModelChange)="load(1)"><option value="">All {{ f.label.toLowerCase() }}s</option>@for (o of f.options!(); track o.value) {<option [value]="o.value">{{ o.label }}</option>}</select>
+        }
+        <span class="spacer"></span>
+        <button class="btn primary" (click)="open()"><app-icon name="plus" [size]="16" /> Add</button>
+      </div>
+      @if (page()?.data?.length) {
+        <div class="table-wrap" [style.opacity]="loading() ? .5 : 1"><table class="table">
+          <thead><tr>@for (f of tableFields(); track f.key) {<th>{{ f.label }}</th>}<th></th></tr></thead>
+          <tbody>
+            @for (row of page()!.data; track row.id; let i = $index) {
+              <tr [style.--i]="i">
+                @for (f of tableFields(); track f.key; let first = $first) {
+                  <td [class.strong]="first">@if (f.type === 'color') {<span class="swatch" [style.background]="row[f.key]"></span>}{{ f.type === 'color' ? row[f.key] : display(row, f) }}</td>
+                }
+                <td class="text-right nowrap"><button class="btn ghost sm icon" (click)="open(row)" title="Edit"><app-icon name="edit" [size]="15" /></button><button class="btn ghost sm icon" (click)="deleting.set(row)" title="Delete"><app-icon name="trash" [size]="15" /></button></td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+        <app-paginator [page]="page()" (go)="load($event)" />
+      } @else if (!loading()) { <app-empty icon="database" title="No records" /> }
+    </div>
+  </div>
+
+  @if (editing(); as row) {
+    <app-modal [title]="(row.id ? 'Edit ' : 'New ') + singular()" [icon]="current().icon" [width]="620" (close)="editing.set(null)">
+      <div class="form-grid">
+        @for (f of current().fields; track f.key) {
+          @switch (f.type) {
+            @case ('checkbox') { <label class="check" [class.span-2]="f.span"><input type="checkbox" [(ngModel)]="form[f.key]" /> {{ f.label }}</label> }
+            @case ('select') { <label class="field" [class.span-all]="f.span"><span>{{ f.label }} @if (f.required) {<i class="req">*</i>}</span><select class="input" [class.invalid]="errors()[f.key]" [(ngModel)]="form[f.key]"><option [ngValue]="null">—</option>@for (o of f.options!(); track o.value) {<option [ngValue]="o.value">{{ o.label }}</option>}</select>@if (errors()[f.key]) {<small class="err">{{ errors()[f.key] }}</small>}</label> }
+            @case ('textarea') { <label class="field span-all"><span>{{ f.label }}</span><textarea class="input" [(ngModel)]="form[f.key]"></textarea></label> }
+            @case ('color') { <label class="field"><span>{{ f.label }}</span><input type="color" class="input" style="padding:4px" [(ngModel)]="form[f.key]" /></label> }
+            @default { <label class="field" [class.span-all]="f.span"><span>{{ f.label }} @if (f.required) {<i class="req">*</i>}</span><input class="input" [type]="f.type === 'number' || f.type === 'money' ? 'number' : 'text'" [class.invalid]="errors()[f.key]" [(ngModel)]="form[f.key]" />@if (errors()[f.key]) {<small class="err">{{ errors()[f.key] }}</small>}</label> }
+          }
+        }
+      </div>
+      <ng-container footer><button class="btn" (click)="editing.set(null)">Cancel</button><button class="btn primary" (click)="save()">Save</button></ng-container>
+    </app-modal>
+  }
+  @if (deleting(); as row) {
+    <app-modal title="Delete record?" icon="trash" (close)="deleting.set(null)">
+      <p>Delete <b>{{ row.name }}</b>? This cannot be undone.</p>
+      <ng-container footer><button class="btn" (click)="deleting.set(null)">Cancel</button><button class="btn solid-danger" (click)="remove()">Delete</button></ng-container>
+    </app-modal>
+  }
+</div>

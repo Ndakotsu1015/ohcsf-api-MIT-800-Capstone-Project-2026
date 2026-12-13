@@ -1,0 +1,89 @@
+<div class="page">
+  <app-page-header title="Promotions" icon="trending" subtitle="Annual promotion exercise · 2 / 3 / 4 years on grade per the Public Service Rules" />
+
+  <div class="tabs">
+    <button class="tab" [class.active]="tab() === 'exercise'" (click)="tab.set('exercise')"><app-icon name="list" [size]="15" /> Promotion exercise</button>
+    <button class="tab" [class.active]="tab() === 'eligible'" (click)="loadEligible()"><app-icon name="sparkles" [size]="15" /> Due for promotion @if (eligible()) {<span class="badge plain" style="--c: var(--orange)">{{ eligible()!.total }}</span>}</button>
+  </div>
+
+  @if (tab() === 'exercise') {
+    <div class="card">
+      <div class="toolbar">
+        <div class="row wrap" style="gap:6px">@for (s of ['', 'Pending', 'Approved', 'Rejected', 'Deferred']; track s) {<button class="chip" [class.active]="f['status'] === s" (click)="setStatus(s)">{{ s || 'All' }}</button>}</div>
+        <span class="spacer"></span>
+        <select class="input" style="width:auto" [(ngModel)]="f['year']" (ngModelChange)="load(1)"><option value="">All years</option>@for (y of [year, year - 1, year - 2, year - 3]; track y) {<option [value]="y">{{ y }}</option>}</select>
+        <div class="search input-icon"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search officer" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div>
+      </div>
+      @if (loading() && !page()) { <app-skeleton-rows /> }
+      @else if (page()?.data?.length) {
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Officer</th><th>Exercise</th><th>Grade</th><th>Exam</th><th>APER</th><th>Effective</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            @for (p of page()!.data; track p.id; let i = $index) {
+              <tr [style.--i]="i">
+                <td><a class="row" [routerLink]="['/staff', p.employee_id]" style="color:inherit;text-decoration:none"><app-avatar [seed]="p.employee_id" [gender]="p.employee?.gender ?? 'Male'" [photo]="p.employee?.photo_url" [size]="36" /><div><div class="strong">{{ p.employee?.full_name }}</div><div class="tiny muted">{{ p.employee?.file_no }} · {{ p.employee?.ministry?.acronym }}</div></div></a></td>
+                <td class="strong">{{ p.year }}</td>
+                <td><span class="gl-move"><span class="from">{{ p.from_grade_level?.name }}</span><app-icon name="arrow-right" [size]="13" /><span class="to">{{ p.to_grade_level?.name }}</span></span>@if (p.to_designation) {<div class="tiny muted" style="margin-top:3px">{{ p.to_designation.name }}</div>}</td>
+                <td class="nowrap"><span class="bar" [style.--c]="scoreColor(p.exam_score)"><i [style.width.%]="p.exam_score ?? 0"></i></span>{{ p.exam_score ?? '—' }}</td>
+                <td class="nowrap"><span class="bar" [style.--c]="scoreColor(p.aper_score)"><i [style.width.%]="p.aper_score ?? 0"></i></span>{{ p.aper_score ?? '—' }}</td>
+                <td class="nowrap">{{ date(p.effective_date) }}</td>
+                <td><app-status [value]="p.status" /></td>
+                <td class="text-right">@if (p.status === 'Pending' && auth.canApprove()) {<button class="btn sm primary" (click)="deciding.set(p)">Review</button>}</td>
+              </tr>
+            }
+          </tbody>
+        </table></div>
+        <app-paginator [page]="page()" (go)="load($event)" />
+      } @else { <app-empty icon="trending" title="No promotion records" /> }
+    </div>
+  } @else {
+    <div class="card">
+      <div class="card-head"><div><h3>Officers due for promotion</h3><div class="sub">Active officers who have met the minimum years on grade and have no pending recommendation</div></div></div>
+      <div class="card-body" style="padding:12px 0 0">
+        @if (eligible(); as el) {
+          @if (el.data.length) {
+            <div class="table-wrap"><table class="table">
+              <thead><tr><th>Officer</th><th>Cadre</th><th>Current grade</th><th>On grade since</th><th>Years</th><th>Next grade</th><th></th></tr></thead>
+              <tbody>
+                @for (e of el.data; track e.id; let i = $index) {
+                  <tr [style.--i]="i">
+                    <td><a class="row" [routerLink]="['/staff', e.id]" style="color:inherit;text-decoration:none"><app-avatar [seed]="e.id" [gender]="e.gender" [photo]="e.photo_url" [size]="36" /><div><div class="strong">{{ e.full_name }}</div><div class="tiny muted">{{ e.designation?.name }} · {{ e.ministry?.acronym }}</div></div></a></td>
+                    <td class="small">{{ e.cadre?.name }}</td>
+                    <td><b>{{ e.grade_level?.name }}</b></td>
+                    <td class="nowrap">{{ date(e.date_of_present_appointment ?? e.date_of_first_appointment) }}</td>
+                    <td class="due">{{ yearsOnGrade(e) }} yrs</td>
+                    <td><span class="gl-move"><span class="to">{{ nextGrade(e)?.name }}</span></span></td>
+                    <td class="text-right">@if (auth.canManageStaff() || auth.canApprove()) {<button class="btn sm" (click)="openRecommend(e)"><app-icon name="trending" [size]="14" /> Recommend</button>}</td>
+                  </tr>
+                }
+              </tbody>
+            </table></div>
+          } @else { <app-empty icon="check-circle" title="No officers are currently due" /> }
+        } @else { <app-skeleton-rows /> }
+      </div>
+    </div>
+  }
+
+  @if (recommending(); as e) {
+    <app-modal title="Recommend for promotion" icon="trending" [subtitle]="e.full_name + ' · ' + e.grade_level?.name" (close)="recommending.set(null)">
+      <div class="form-grid">
+        <label class="field"><span>Promotion year</span><input type="number" class="input" [(ngModel)]="rec['year']" /></label>
+        <label class="field"><span>To grade level</span><select class="input" [(ngModel)]="rec['to_grade_level_id']">@for (g of l()?.grade_levels ?? []; track g.id) {<option [ngValue]="g.id">{{ g.name }}</option>}</select></label>
+        <label class="field span-all"><span>New designation</span><select class="input" [(ngModel)]="rec['to_designation_id']"><option [ngValue]="null">—</option>@for (d of (l()?.designations ?? []); track d.id) { @if (d.cadre_id === e.cadre_id) {<option [ngValue]="d.id">{{ d.name }} (GL {{ d.grade_level }})</option>} }</select></label>
+        <label class="field"><span>Promotion exam score</span><input type="number" min="0" max="100" class="input" [(ngModel)]="rec['exam_score']" /></label>
+        <label class="field"><span>APER score</span><input type="number" min="0" max="100" class="input" [(ngModel)]="rec['aper_score']" /></label>
+        <label class="field"><span>Effective date</span><input type="date" class="input" [(ngModel)]="rec['effective_date']" /></label>
+        <label class="field span-all"><span>Remarks</span><textarea class="input" [(ngModel)]="rec['remarks']" placeholder="Federal Civil Service Commission promotion exercise"></textarea></label>
+      </div>
+      <ng-container footer><button class="btn" (click)="recommending.set(null)">Cancel</button><button class="btn primary" (click)="recommend()">Submit recommendation</button></ng-container>
+    </app-modal>
+  }
+
+  @if (deciding(); as p) {
+    <app-decision title="Review promotion" endpoint="promotions" [recordId]="p.id" (close)="deciding.set(null)" (decided)="decided()">
+      <div class="row"><app-avatar [seed]="p.employee_id" [gender]="p.employee?.gender ?? 'Male'" [photo]="p.employee?.photo_url" [size]="48" />
+        <div><b>{{ p.employee?.full_name }}</b><div class="small muted">{{ p.from_grade_level?.name }} → {{ p.to_grade_level?.name }} · Exam {{ p.exam_score ?? '—' }} · APER {{ p.aper_score ?? '—' }}</div></div></div>
+      <p class="tiny muted" style="margin-top:10px">Approval updates the officer's grade level, designation and resets step to 1.</p>
+    </app-decision>
+  }
+</div>

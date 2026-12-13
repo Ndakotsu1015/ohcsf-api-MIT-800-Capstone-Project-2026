@@ -1,0 +1,133 @@
+<div class="page">
+  <app-page-header title="Re-Deployment Request" icon="inbox" [subtitle]="isStaff() ? 'Ask to be re-deployed and track your request to the end' : 'Requests raised by officers or on their behalf, with QR tracking slips'">
+    <button class="btn primary" (click)="openCreate()"><app-icon name="plus" [size]="16" /> {{ isStaff() ? 'Request re-deployment' : 'New request' }}</button>
+  </app-page-header>
+
+  @if (isStaff()) {
+    <div class="cta card">
+      <div class="cta-art"><app-icon name="route" [size]="40" /></div>
+      <div><h3>Need to move closer to family, care or opportunity?</h3>
+        <p class="muted">Submit a re-deployment request with your reason. You will get a QR slip and can follow every step: submission, review, approval and your new letter.</p></div>
+      <button class="btn primary" (click)="openCreate()">Start a request <app-icon name="arrow-right" [size]="15" /></button>
+    </div>
+  }
+
+  <div class="card list">
+    <div class="list-head">
+      <h3>Re-Deployment Requests</h3>
+      <div class="seg">
+        @for (s of ['', 'Pending', 'Approved', 'Rejected']; track s) { <button [class.on]="f['status'] === s" (click)="setStatus(s)">{{ s || 'All' }}</button> }
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search input-icon grow"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search reference, officer or IPPIS" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div>
+      <select class="input" style="width:auto" [(ngModel)]="f['reason_category']" (ngModelChange)="load(1)">
+        <option value="">All reasons</option>@for (r of l()?.request_reasons ?? []; track r) {<option>{{ r }}</option>}
+      </select>
+    </div>
+
+    @if (loading() && !page()) { <app-skeleton-rows [count]="6" /> }
+    @else if (page()?.data?.length) {
+      <div class="cards" [class.dim]="loading()">
+        @for (r of page()!.data; track r.id; let i = $index) {
+          <button class="req" [style.--i]="i" (click)="view(r.id)">
+            <span class="ri"><app-icon [name]="icon(r.reason_category)" [size]="20" /></span>
+            <div class="rbody">
+              <div class="rtop"><b class="mono">{{ r.ref_no }}</b><app-status [value]="r.status" /></div>
+              <app-officer [e]="r.employee" [link]="false" [size]="30" [sub]="'IPPIS ' + r.employee?.ippis_no" />
+              <div class="move"><span class="mda">{{ r.current_ministry?.acronym || r.current_ministry?.name || '—' }}</span><app-icon name="arrow-right" [size]="13" /><span class="mda to">{{ r.preferred_ministry?.acronym || r.preferred_ministry?.name }}</span><span class="tiny muted">· {{ r.preferred_state?.name }}</span></div>
+              <div class="rfoot"><span class="pill">{{ r.reason_category }}</span><span class="tiny muted">{{ timeAgo(r.created_at) }}</span></div>
+            </div>
+          </button>
+        }
+      </div>
+      <app-paginator [page]="page()" (go)="load($event)" />
+    } @else { <app-empty icon="inbox" title="No requests yet" [text]="isStaff() ? 'Your re-deployment requests will appear here.' : 'Nothing matches the selected filters.'" /> }
+  </div>
+
+  @if (detail(); as r) {
+    <app-modal [drawer]="true" [width]="720" [title]="r.ref_no" icon="inbox" [subtitle]="'Re-deployment request · ' + r.reason_category" (close)="closeDetail()">
+      <div class="dhead"><app-officer [e]="r.employee" [size]="50" [sub]="'IPPIS ' + r.employee?.ippis_no + ' · ' + (r.employee?.grade_level?.name ?? '')" /><span class="spacer"></span><app-status [value]="r.status" /></div>
+
+      <div class="two">
+        <div>
+          <div class="kvs">
+            <div class="kv"><small>Current MDA</small><b>{{ r.current_ministry?.name ?? '—' }}</b></div>
+            <div class="kv hi"><small>Preferred MDA</small><b>{{ r.preferred_ministry?.name }}</b><span>{{ r.preferred_state?.name }} State</span></div>
+          </div>
+          <div class="reason"><small>{{ r.reason_category }}</small><p>{{ r.reason }}</p>
+            @if (r.remarks) { <small style="margin-top:10px">Decision minute</small><p>{{ r.remarks }}</p> }</div>
+          @if (r.deployment; as d) {
+            <div class="issued"><app-icon name="file-text" [size]="20" /><div><b>Re-deployment {{ d.ref_no }} issued</b><div class="small">To {{ d.to_ministry?.name }} · {{ d.to_state?.name }}</div></div>
+              <a class="btn sm" routerLink="/redeployment" [queryParams]="{ id: d.id }">Open letter</a></div>
+          }
+          <h4 class="mini-title">Tracking</h4>
+          <app-timeline [events]="r.events ?? []" [flow]="['submitted', 'approved', 'letter_issued']" />
+        </div>
+
+        <div class="slip" #slip>
+          <div class="slip-top"><span class="flag"><i></i><i></i><i></i></span><div><b>OHCSF</b><small>Re-deployment request slip</small></div></div>
+          <app-qr [data]="verifyUrl(r.qr_token)" [size]="150" />
+          <div class="slip-ref mono">{{ r.ref_no }}</div>
+          <div class="slip-meta">{{ r.employee?.title }} {{ r.employee?.full_name }}<br />Submitted {{ date(r.created_at) }}</div>
+          <div class="slip-hint">Scan or visit /track to check status</div>
+          <button class="btn sm no-print" (click)="printSlip()"><app-icon name="printer" [size]="14" /> Print slip</button>
+        </div>
+      </div>
+
+      <ng-container footer>
+        @if (canWithdraw(r)) { <button class="btn danger" (click)="withdraw(r)"><app-icon name="trash" [size]="15" /> Withdraw</button> }
+        <span class="spacer"></span>
+        @if (r.status === 'Pending' && auth.canApprove()) {
+          <button class="btn" (click)="remarks = ''; rejecting.set(true)"><app-icon name="x-circle" [size]="15" /> Reject</button>
+          <button class="btn primary" (click)="startApprove(r)"><app-icon name="check-circle" [size]="15" /> Approve &amp; issue</button>
+        } @else { <button class="btn" (click)="closeDetail()">Close</button> }
+      </ng-container>
+    </app-modal>
+  }
+
+  @if (approving() && detail(); as r) {
+    <app-modal title="Approve and issue re-deployment" icon="check-circle" subtitle="Confirm where the officer goes. An approved Re-Deployment with a QR letter is created." [width]="600" (close)="approving.set(false)">
+      <div class="form-grid">
+        <label class="field span-all"><span>Receiving MDA</span><select class="input" [(ngModel)]="decision['to_ministry_id']">@for (m of l()?.ministries ?? []; track m.id) {<option [ngValue]="m.id">{{ m.name }}</option>}</select></label>
+        <label class="field"><span>Duty state</span><select class="input" [(ngModel)]="decision['to_state_id']">@for (s of l()?.states ?? []; track s.id) {<option [ngValue]="s.id">{{ s.name }}</option>}</select></label>
+        <label class="field"><span>Effective date</span><input type="date" class="input" [(ngModel)]="decision['effective_date']" /></label>
+        <label class="field span-all"><span>Duty station</span><input class="input" [(ngModel)]="decision['duty_station']" /></label>
+        <label class="field span-all"><span>Minute (optional)</span><textarea class="input" [(ngModel)]="remarks" placeholder="e.g. Approved on compassionate grounds in line with PSR 020703."></textarea></label>
+      </div>
+      <ng-container footer>
+        <button class="btn" (click)="approving.set(false)">Cancel</button>
+        <button class="btn primary" [disabled]="busy()" (click)="approve()">@if (busy()) {<span class="spin"></span>} Approve &amp; issue letter</button>
+      </ng-container>
+    </app-modal>
+  }
+
+  @if (rejecting()) {
+    <app-modal title="Reject request" icon="x-circle" subtitle="The officer will see your reason on the tracking timeline." [width]="520" (close)="rejecting.set(false)">
+      <label class="field"><span>Reason (required)</span><textarea class="input" [(ngModel)]="remarks" placeholder="e.g. The preferred MDA has no vacancy on the officer's grade level."></textarea></label>
+      <ng-container footer>
+        <button class="btn" (click)="rejecting.set(false)">Cancel</button>
+        <button class="btn solid-danger" [disabled]="busy() || !remarks.trim()" (click)="reject()">@if (busy()) {<span class="spin"></span>} Reject request</button>
+      </ng-container>
+    </app-modal>
+  }
+
+  @if (creating()) {
+    <app-modal [title]="isStaff() ? 'Request re-deployment' : 'New re-deployment request'" icon="inbox" subtitle="Requests are reviewed by a Director or Permanent Secretary." [width]="640" (close)="creating.set(false)">
+      <div class="form-grid">
+        @if (!isStaff()) { <div class="field span-all"><span>Officer <i class="req">*</i></span><app-employee-picker [(value)]="officer" />@if (errors()['employee_id']) {<small class="err">Select an officer.</small>}</div> }
+        <div class="field span-all"><span>Reason <i class="req">*</i></span>
+          <div class="reasons">@for (r of l()?.request_reasons ?? []; track r) {
+            <button type="button" [class.on]="form['reason_category'] === r" (click)="form['reason_category'] = r"><app-icon [name]="icon(r)" [size]="16" />{{ r }}</button> }</div></div>
+        <label class="field span-all"><span>Preferred MDA <i class="req">*</i></span><select class="input" [class.invalid]="errors()['preferred_ministry_id']" [(ngModel)]="form['preferred_ministry_id']"><option [ngValue]="undefined" disabled>Select MDA</option>@for (m of l()?.ministries ?? []; track m.id) {<option [ngValue]="m.id">{{ m.name }}</option>}</select></label>
+        <label class="field span-all"><span>Preferred state of posting <i class="req">*</i></span><select class="input" [(ngModel)]="form['preferred_state_id']">@for (s of l()?.states ?? []; track s.id) {<option [ngValue]="s.id">{{ s.name }}</option>}</select></label>
+        <label class="field span-all"><span>Explain your request <i class="req">*</i></span><textarea class="input" rows="4" [class.invalid]="errors()['reason']" [(ngModel)]="form['reason']" placeholder="At least 20 characters. e.g. My husband, a federal officer, was posted to Kano in March and our children have moved schools."></textarea>
+          @if (errors()['reason']) {<small class="err">{{ errors()['reason'] }}</small>}</label>
+      </div>
+      <ng-container footer>
+        <button class="btn" (click)="creating.set(false)">Cancel</button>
+        <button class="btn primary" [disabled]="saving()" (click)="save()">@if (saving()) {<span class="spin"></span>} Submit request</button>
+      </ng-container>
+    </app-modal>
+  }
+</div>

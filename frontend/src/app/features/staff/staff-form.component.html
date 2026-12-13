@@ -1,0 +1,134 @@
+<div class="page narrow">
+  <app-page-header [title]="id() ? 'Edit officer record' : 'Enroll officer'" icon="user-plus" [subtitle]="id() ? 'Federal Civil Service nominal roll entry' : 'Step 1 of enrollment: personal and service record. Biometrics are captured next.'">
+    <a class="btn" [routerLink]="id() ? ['/staff', id()] : '/staff'">Cancel</a>
+  </app-page-header>
+
+  <div class="layout">
+    <aside class="card steps-card">
+      <div class="preview">
+        <app-avatar [seed]="preview()" [gender]="m.gender ?? 'Male'" [photo]="m.photo_url" [size]="92" />
+        <b>{{ m.title }} {{ m.first_name || 'First' }} {{ m.last_name || 'Surname' }}</b>
+        <span class="muted small">{{ m.file_no || 'File number' }}</span>
+        @if (!id()) { <button type="button" class="btn ghost sm" (click)="preview.set(preview() + 1)"><app-icon name="refresh" [size]="14" /> Shuffle avatar</button> }
+      </div>
+      <ol class="steps">
+        @for (s of steps; track s.label; let i = $index) {
+          <li [class.on]="step() === i" [class.done]="step() > i" (click)="step.set(i)">
+            <span class="n">@if (step() > i) { <app-icon name="check" [size]="14" /> } @else { {{ i + 1 }} }</span>
+            <div><b>{{ s.label }}</b><small>{{ s.hint }}</small></div>
+          </li>
+        }
+      </ol>
+      <div class="progress"><i [style.width.%]="(step() + 1) * 25"></i></div>
+    </aside>
+
+    <form class="card form" (ngSubmit)="step() === 3 ? save() : next()">
+      @if (l(); as l) {
+        @switch (step()) {
+          @case (0) {
+            <div class="pane">
+              <h3>Personal information</h3>
+              <div class="form-grid">
+                <label class="field"><span>Title <i class="req">*</i></span>
+                  <select class="input" name="title" [(ngModel)]="m.title">@for (t of l.titles; track t) {<option>{{ t }}</option>}</select></label>
+                <label class="field"><span>Surname <i class="req">*</i></span><input class="input" [class.invalid]="err('last_name')" name="last_name" [(ngModel)]="m.last_name" placeholder="e.g. Okafor" />@if (err('last_name')) {<small class="err">{{ err('last_name') }}</small>}</label>
+                <label class="field"><span>First name <i class="req">*</i></span><input class="input" [class.invalid]="err('first_name')" name="first_name" [(ngModel)]="m.first_name" placeholder="e.g. Chiamaka" />@if (err('first_name')) {<small class="err">{{ err('first_name') }}</small>}</label>
+                <label class="field"><span>Middle name</span><input class="input" name="middle_name" [(ngModel)]="m.middle_name" /></label>
+                <div class="field"><span>Gender <i class="req">*</i></span>
+                  <div class="seg-choice">@for (g of ['Male', 'Female']; track g) {<button type="button" [class.on]="m.gender === g" (click)="m.gender = $any(g)">{{ g }}</button>}</div></div>
+                <label class="field"><span>Date of birth <i class="req">*</i></span><input type="date" class="input" [class.invalid]="err('date_of_birth')" name="dob" [(ngModel)]="m.date_of_birth" />@if (err('date_of_birth')) {<small class="err">{{ err('date_of_birth') }}</small>}</label>
+                <label class="field"><span>Marital status <i class="req">*</i></span>
+                  <select class="input" name="marital" [(ngModel)]="m.marital_status">@for (s of ['Single', 'Married', 'Divorced', 'Widowed']; track s) {<option>{{ s }}</option>}</select></label>
+                <label class="field"><span>Religion</span>
+                  <select class="input" name="religion" [(ngModel)]="m.religion">@for (s of ['Christianity', 'Islam', 'Traditional', 'Other']; track s) {<option>{{ s }}</option>}</select></label>
+                <label class="field"><span>NIN <i class="req">*</i></span><input class="input mono" [class.invalid]="err('nin')" name="nin" [(ngModel)]="m.nin" maxlength="11" inputmode="numeric" placeholder="11-digit National Identification Number" />@if (err('nin')) {<small class="err">{{ err('nin') }}</small>}</label>
+                <label class="field"><span>BVN</span><input class="input mono" [class.invalid]="err('bvn')" name="bvn" [(ngModel)]="m.bvn" maxlength="11" inputmode="numeric" placeholder="11 digits" />@if (err('bvn')) {<small class="err">{{ err('bvn') }}</small>}</label>
+              </div>
+            </div>
+          }
+          @case (1) {
+            <div class="pane">
+              <h3>State of origin & contact</h3>
+              <div class="form-grid">
+                <label class="field"><span>State of origin <i class="req">*</i></span>
+                  <select class="input" [class.invalid]="err('state_id')" name="state" [(ngModel)]="m.state_id" (ngModelChange)="stateChanged()"><option [ngValue]="undefined" disabled>Select state</option>@for (s of l.states; track s.id) {<option [ngValue]="s.id">{{ s.name }}</option>}</select>@if (err('state_id')) {<small class="err">{{ err('state_id') }}</small>}</label>
+                <label class="field"><span>LGA <i class="req">*</i></span>
+                  <select class="input" [class.invalid]="err('lga_id')" name="lga" [(ngModel)]="m.lga_id" [disabled]="!lgas().length"><option [ngValue]="null" disabled>Select LGA</option>@for (g of lgas(); track g.id) {<option [ngValue]="g.id">{{ g.name }}</option>}</select>@if (err('lga_id')) {<small class="err">{{ err('lga_id') }}</small>}</label>
+                <label class="field"><span>Phone <i class="req">*</i></span><input class="input" [class.invalid]="err('phone')" name="phone" [(ngModel)]="m.phone" placeholder="08031234567" maxlength="11" />@if (err('phone')) {<small class="err">Use a valid Nigerian mobile number, e.g. 08031234567</small>}</label>
+                <label class="field"><span>Official email <i class="req">*</i></span><input type="email" class="input" [class.invalid]="err('email')" name="email" [(ngModel)]="m.email" placeholder="firstname.surname@ohcsf.gov.ng" />@if (err('email')) {<small class="err">{{ err('email') }}</small>}</label>
+                <label class="field span-2"><span>Residential address</span><input class="input" name="raddr" [(ngModel)]="m.residential_address" placeholder="e.g. 14 Aminu Kano Crescent, Wuse II, Abuja" /></label>
+                <label class="field span-2"><span>Permanent home address</span><input class="input" name="paddr" [(ngModel)]="m.permanent_address" /></label>
+              </div>
+            </div>
+          }
+          @case (2) {
+            <div class="pane">
+              <h3>Employment details</h3>
+              <div class="form-grid">
+                <label class="field"><span>File number <i class="req">*</i></span><input class="input mono" [class.invalid]="err('file_no')" name="file_no" [(ngModel)]="m.file_no" placeholder="OHCSF/P/12345" />@if (err('file_no')) {<small class="err">{{ err('file_no') }}</small>}</label>
+                <label class="field"><span>IPPIS number <i class="req">*</i></span><input class="input mono" [class.invalid]="err('ippis_no')" name="ippis" [(ngModel)]="m.ippis_no" placeholder="e.g. 284716" />@if (err('ippis_no')) {<small class="err">{{ err('ippis_no') }}</small>}</label>
+                <label class="field span-2"><span>Ministry / Extra-ministerial department <i class="req">*</i></span>
+                  <select class="input" [class.invalid]="err('ministry_id')" name="ministry" [(ngModel)]="m.ministry_id" (ngModelChange)="ministryChanged()"><option [ngValue]="undefined" disabled>Select MDA</option>@for (x of l.ministries; track x.id) {<option [ngValue]="x.id">{{ x.name }}</option>}</select>@if (err('ministry_id')) {<small class="err">{{ err('ministry_id') }}</small>}</label>
+                <label class="field"><span>Department</span>
+                  <select class="input" name="dept" [(ngModel)]="m.department_id" (ngModelChange)="departmentChanged()" [disabled]="!departments().length"><option [ngValue]="null">—</option>@for (x of departments(); track x.id) {<option [ngValue]="x.id">{{ x.name }}</option>}</select></label>
+                <label class="field"><span>Unit</span>
+                  <select class="input" name="unit" [(ngModel)]="m.unit_id" [disabled]="!units().length"><option [ngValue]="null">—</option>@for (x of units(); track x.id) {<option [ngValue]="x.id">{{ x.name }}</option>}</select></label>
+                <label class="field"><span>Cadre <i class="req">*</i></span>
+                  <select class="input" [class.invalid]="err('cadre_id')" name="cadre" [(ngModel)]="m.cadre_id" (ngModelChange)="syncCadre(); m.designation_id = $any(null)"><option [ngValue]="undefined" disabled>Select cadre</option>@for (x of l.cadres; track x.id) {<option [ngValue]="x.id">{{ x.name }}</option>}</select></label>
+                <label class="field"><span>Grade level <i class="req">*</i></span>
+                  <select class="input" [class.invalid]="err('grade_level_id')" name="gl" [(ngModel)]="m.grade_level_id" (ngModelChange)="syncCadre(); m.designation_id = $any(null)"><option [ngValue]="undefined" disabled>Select GL</option>@for (x of l.grade_levels; track x.id) {<option [ngValue]="x.id">{{ x.name }} · {{ x.category }}</option>}</select></label>
+                <label class="field"><span>Designation <i class="req">*</i></span>
+                  <select class="input" [class.invalid]="err('designation_id')" name="desig" [(ngModel)]="m.designation_id" [disabled]="!designations().length"><option [ngValue]="null" disabled>{{ designations().length ? 'Select designation' : 'Choose cadre & GL first' }}</option>@for (x of designations(); track x.id) {<option [ngValue]="x.id">{{ x.name }}</option>}</select>@if (err('designation_id')) {<small class="err">{{ err('designation_id') }}</small>}</label>
+                <label class="field"><span>Step <i class="req">*</i></span><input type="number" min="1" max="15" class="input" name="step" [(ngModel)]="m.step" /></label>
+                <label class="field"><span>Date of first appointment <i class="req">*</i></span><input type="date" class="input" [class.invalid]="err('date_of_first_appointment')" name="dofa" [(ngModel)]="m.date_of_first_appointment" />@if (err('date_of_first_appointment')) {<small class="err">{{ err('date_of_first_appointment') }}</small>}</label>
+                <label class="field"><span>Date of present appointment</span><input type="date" class="input" name="dopa" [(ngModel)]="m.date_of_present_appointment" /></label>
+                <label class="field"><span>Date of confirmation</span><input type="date" class="input" name="doc" [(ngModel)]="m.date_of_confirmation" /></label>
+                <label class="field"><span>Employment status <i class="req">*</i></span>
+                  <select class="input" name="status" [(ngModel)]="m.employment_status">@for (s of l.employment_statuses; track s) {<option>{{ s }}</option>}</select></label>
+                <label class="field"><span>Salary bank</span>
+                  <select class="input" name="bank" [(ngModel)]="m.bank_name"><option [ngValue]="null">—</option>@for (b of banks; track b) {<option>{{ b }}</option>}</select></label>
+              </div>
+            </div>
+          }
+          @case (3) {
+            <div class="pane">
+              <h3>Qualifications</h3>
+              <label class="field" style="max-width:320px"><span>Highest qualification</span>
+                <select class="input" name="hq" [(ngModel)]="m.highest_qualification"><option [ngValue]="null">—</option>@for (q of quals; track q) {<option>{{ q }}</option>}</select></label>
+              <div class="quals">
+                @for (q of m.qualifications ?? []; track $index; let i = $index) {
+                  <div class="qrow pop">
+                    <select class="input" [name]="'qq' + i" [(ngModel)]="q.qualification">@for (x of quals; track x) {<option>{{ x }}</option>}</select>
+                    <input class="input" [name]="'qi' + i" [(ngModel)]="q.institution" placeholder="Institution, e.g. University of Lagos" />
+                    <input class="input" type="number" [name]="'qy' + i" [(ngModel)]="q.year" placeholder="Year" />
+                    <button type="button" class="btn ghost icon" (click)="removeQual(i)"><app-icon name="trash" [size]="16" /></button>
+                  </div>
+                }
+                <button type="button" class="btn ghost add" (click)="addQual()"><app-icon name="plus" [size]="16" /> Add qualification</button>
+              </div>
+              <h3 style="margin-top:26px">Next of kin</h3>
+              <div class="form-grid">
+                <label class="field"><span>Full name</span><input class="input" name="nok" [(ngModel)]="m.next_of_kin_name" /></label>
+                <label class="field"><span>Relationship</span>
+                  <select class="input" name="nokr" [(ngModel)]="m.next_of_kin_relationship"><option [ngValue]="null">—</option>@for (r of ['Spouse', 'Father', 'Mother', 'Brother', 'Sister', 'Son', 'Daughter', 'Uncle', 'Cousin']; track r) {<option>{{ r }}</option>}</select></label>
+                <label class="field"><span>Phone</span><input class="input" name="nokp" [(ngModel)]="m.next_of_kin_phone" placeholder="08xxxxxxxxx" /></label>
+              </div>
+            </div>
+          }
+        }
+        <div class="actions">
+          <button type="button" class="btn" (click)="prev()" [disabled]="step() === 0"><app-icon name="arrow-left" [size]="16" /> Back</button>
+          <span class="spacer"></span>
+          <span class="muted small">Step {{ step() + 1 }} of 4</span>
+          @if (step() < 3) {
+            <button type="submit" class="btn primary">Continue <app-icon name="arrow-right" [size]="16" /></button>
+          } @else {
+            <button type="submit" class="btn primary" [disabled]="saving()">@if (saving()) {<span class="spin"></span>} @else {<app-icon name="check" [size]="16" />} {{ id() ? 'Save changes' : 'Create record' }}</button>
+          }
+        </div>
+      } @else {
+        <div class="skeleton" style="height:420px"></div>
+      }
+    </form>
+  </div>
+</div>

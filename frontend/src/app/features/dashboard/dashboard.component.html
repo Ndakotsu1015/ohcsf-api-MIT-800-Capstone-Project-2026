@@ -1,0 +1,168 @@
+<div class="page">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-main">
+      <div class="eyebrow"><app-icon name="sparkles" [size]="14" /> {{ today }}</div>
+      <h1>{{ greeting }}, {{ auth.firstName() }}</h1>
+      <p>Digital Employee Deployment &amp; Redeployment Management System: enrollment, biometrics, QR-secured letters and reporting across the Federal Civil Service.</p>
+      <div class="hero-actions">
+        @if (auth.canManageStaff()) {
+          <a routerLink="/staff/new" class="btn gold"><app-icon name="user-plus" [size]="16" /> Enroll officer</a>
+          <a routerLink="/redeployment" [queryParams]="{ new: 1 }" class="btn glass"><app-icon name="shuffle" [size]="16" /> New re-deployment</a>
+          <a routerLink="/reporting" class="btn glass"><app-icon name="scan" [size]="16" /> Scan QR</a>
+        } @else if (auth.canApprove()) {
+          <a routerLink="/tracker/pending" class="btn gold"><app-icon name="clock" [size]="16" /> Pending approvals</a>
+          <a routerLink="/reports" class="btn glass"><app-icon name="bar-chart" [size]="16" /> Reports</a>
+        } @else {
+          <a routerLink="/requests" [queryParams]="{ new: 1 }" class="btn gold"><app-icon name="inbox" [size]="16" /> Request re-deployment</a>
+          <a routerLink="/reporting" class="btn glass"><app-icon name="qr" [size]="16" /> My letter QR</a>
+        }
+        <a routerLink="/tracker/pending" class="btn glass"><app-icon name="route" [size]="16" /> Track</a>
+      </div>
+    </div>
+    <div class="hero-side">
+      @if (d(); as v) {
+        <div class="ring-chart">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" class="track" />
+            <circle cx="60" cy="60" r="50" class="bar" [style.stroke-dasharray]="(v.totals.biometric_pct / 100 * 314) + ' 314'" />
+          </svg>
+          <div class="ring-label"><b [countUp]="v.totals.biometric_pct" suffix="%"></b><span>biometric coverage</span></div>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (d(); as v) {
+    <div class="stats">
+      <app-stat class="reveal" style="--i:0" label="Total workforce" [value]="v.totals.staff" icon="users" [hint]="v.totals.enrolled + ' enrolled with biometrics'" />
+      <app-stat class="reveal" style="--i:1" label="Deployments this year" [value]="v.totals.deployments_ytd" icon="send" color="var(--green-500)" hint="New officers posted to MDAs" />
+      <app-stat class="reveal" style="--i:2" label="Re-deployments this year" [value]="v.totals.redeployments_ytd" icon="shuffle" color="var(--purple)" hint="Inter-MDA movement" />
+      <app-stat class="reveal" style="--i:3" label="Awaiting reporting" [value]="v.totals.awaiting_report" icon="hourglass" color="var(--blue)" [hint]="v.totals.overdue_report + ' past their deadline'" />
+      <app-stat class="reveal" style="--i:4" label="On-time reporting" [value]="v.totals.on_time_pct" suffix="%" [decimals]="1" icon="map-pin" color="var(--teal)" [hint]="v.totals.reported_today + ' reported today'" />
+      <app-stat class="reveal" style="--i:5" label="MDAs" [value]="v.totals.ministries + v.totals.agencies" icon="landmark" color="var(--gold-500)" [hint]="v.totals.ministries + ' ministries · ' + v.totals.agencies + ' agencies'" />
+    </div>
+
+    @if (auth.canApprove()) {
+      <div class="approvals reveal" style="--i:3">
+        <div class="ap-title"><app-icon name="bell" [size]="18" /><b>Awaiting your action</b></div>
+        <a routerLink="/tracker/pending" [queryParams]="{ kind: 'deployment' }" class="ap"><span class="n" [countUp]="v.pending.deployments"></span><span>Deployments</span><app-icon name="arrow-right" [size]="14" /></a>
+        <a routerLink="/tracker/pending" [queryParams]="{ kind: 'request' }" class="ap"><span class="n" [countUp]="v.pending.requests"></span><span>Re-deployment requests</span><app-icon name="arrow-right" [size]="14" /></a>
+        <a routerLink="/enrollment" [queryParams]="{ enrollment_status: 'Enrolled' }" class="ap"><span class="n" [countUp]="v.pending.enrollment"></span><span>Enrollments to verify</span><app-icon name="arrow-right" [size]="14" /></a>
+        <a routerLink="/leave" [queryParams]="{ status: 'Pending' }" class="ap"><span class="n" [countUp]="v.pending.leave"></span><span>Leave applications</span><app-icon name="arrow-right" [size]="14" /></a>
+        <a routerLink="/promotions" [queryParams]="{ status: 'Pending' }" class="ap"><span class="n" [countUp]="v.pending.promotions"></span><span>Promotion recommendations</span><app-icon name="arrow-right" [size]="14" /></a>
+      </div>
+    }
+
+    <div class="grid g-main">
+      <div class="card reveal" style="--i:4">
+        <div class="card-head"><div><h3>Deployment activity</h3><div class="sub">Deployments, re-deployments and officers reporting, last 12 months</div></div><span class="spacer"></span><a routerLink="/reports" class="btn ghost sm">Reports</a></div>
+        <div class="card-body">@if (trendChart(); as c) { <app-chart [config]="c" [height]="270" /> }</div>
+      </div>
+      <div class="card reveal" style="--i:5">
+        <div class="card-head"><div><h3>Deployment status</h3><div class="sub">All deployment records</div></div></div>
+        <div class="card-body">@if (statusChart(); as c) { <app-chart [config]="c" [height]="270" /> }</div>
+      </div>
+    </div>
+
+    <div class="grid g-main">
+      <div class="card reveal" style="--i:4">
+        <div class="card-head"><div><h3>Grade level distribution</h3><div class="sub">GL 01 – GL 17 (no GL 11 in the federal structure)</div></div></div>
+        <div class="card-body">@if (gradeChart(); as c) { <app-chart [config]="c" [height]="270" /> }</div>
+      </div>
+      <div class="card reveal" style="--i:5">
+        <div class="card-head"><div><h3>Workforce by geopolitical zone</h3><div class="sub">Federal character spread</div></div></div>
+        <div class="card-body">@if (zoneChart(); as c) { <app-chart [config]="c" [height]="270" /> }</div>
+      </div>
+    </div>
+
+    <div class="grid g-3">
+      <div class="card reveal" style="--i:6">
+        <div class="card-head"><div><h3>Gender balance</h3><div class="sub">Male vs female officers</div></div></div>
+        <div class="card-body">
+          <div class="gender">
+            <div class="g"><app-icon name="user" [size]="22" /><b [countUp]="gender().male"></b><span>Male</span></div>
+            <div class="g f"><app-icon name="user" [size]="22" /><b [countUp]="gender().female"></b><span>Female</span></div>
+          </div>
+          <div class="gbar"><i [style.width.%]="100 - (gender().fpct ?? 0)"></i><i class="f" [style.width.%]="gender().fpct"></i></div>
+          <h4 class="mini-title">Cadre categories</h4>
+          @for (c of categories(); track c.label; let i = $index) {
+            <div class="cat">
+              <div class="row small"><span class="strong">{{ c.label }}</span><span class="spacer"></span><span class="muted">{{ c.value }} · {{ c.pct }}%</span></div>
+              <div class="meter"><i [style.width.%]="c.pct" [style.background]="c.color" [style.animation-delay.ms]="i * 120"></i></div>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="card reveal" style="--i:7">
+        <div class="card-head"><div><h3>Age profile</h3><div class="sub">Succession planning view</div></div></div>
+        <div class="card-body">@if (ageChart(); as c) { <app-chart [config]="c" [height]="300" /> }</div>
+      </div>
+      <div class="card reveal" style="--i:8">
+        <div class="card-head"><div><h3>Leave taken this year</h3><div class="sub">Approved applications by type</div></div></div>
+        <div class="card-body">@if (leaveChart(); as c) { <app-chart [config]="c" [height]="300" /> } @else { <p class="muted small">No approved leave yet this year.</p> }</div>
+      </div>
+    </div>
+
+    <div class="grid g-main">
+      <div class="card reveal" style="--i:9">
+        <div class="card-head"><div><h3>Latest deployments</h3><div class="sub">Recently approved letters</div></div><span class="spacer"></span><a routerLink="/tracker/approved" class="btn ghost sm">All</a></div>
+        <div class="card-body list">
+          @for (dp of v.recent_deployments; track dp.id; let i = $index) {
+            <a class="li" [routerLink]="[dp.type === 'Deployment' ? '/deployment' : '/redeployment']" [queryParams]="{ id: dp.id }" [style.--i]="i">
+              <app-avatar [seed]="dp.employee_id" [gender]="dp.employee?.gender ?? 'Male'" [photo]="dp.employee?.photo_url" [size]="40" />
+              <div class="li-main"><b class="truncate">{{ dp.employee?.title }} {{ dp.employee?.full_name }}</b><span class="truncate">{{ dp.ref_no }} · {{ dp.from_ministry?.acronym || 'New' }} → {{ dp.to_ministry?.acronym || dp.to_ministry?.name }}</span></div>
+              <div class="li-side"><app-status [value]="dp.status" /><span>{{ timeAgo(dp.decided_at) }}</span></div>
+            </a>
+          } @empty { <p class="muted small">No approved deployments yet.</p> }
+        </div>
+      </div>
+      <div class="card reveal" style="--i:10">
+        <div class="card-head"><div><h3>Largest MDAs</h3><div class="sub">By staff strength</div></div></div>
+        <div class="card-body">@if (ministryChart(); as c) { <app-chart [config]="c" [height]="260" /> }</div>
+      </div>
+    </div>
+
+    <div class="grid g-3">
+      <div class="card reveal" style="--i:11">
+        <div class="card-head"><div><h3>Upcoming retirements</h3><div class="sub">Next 12 months</div></div><span class="spacer"></span>
+          @if (auth.canApprove() || auth.canManageStaff()) { <a routerLink="/retirements" class="btn ghost sm">View all</a> }</div>
+        <div class="card-body list">
+          @for (e of v.upcoming_retirements; track e.id; let i = $index) {
+            <a class="li" [routerLink]="['/staff', e.id]" [style.--i]="i">
+              <app-avatar [seed]="e.id" [gender]="e.gender" [photo]="e.photo_url" [size]="40" />
+              <div class="li-main"><b class="truncate">{{ e.full_name }}</b><span class="truncate">{{ e.designation?.name }} · {{ e.ministry?.acronym }}</span></div>
+              <div class="li-side"><b>{{ daysUntil(e.retirement_date) }}d</b><span>{{ date(e.retirement_date) }}</span></div>
+            </a>
+          } @empty { <p class="muted small">No retirements due in the next 12 months.</p> }
+        </div>
+      </div>
+      <div class="card reveal" style="--i:12">
+        <div class="card-head"><div><h3>Recent activity</h3><div class="sub">Audit trail</div></div></div>
+        <div class="card-body timeline">
+          @for (a of v.recent_activity; track a.id; let i = $index) {
+            <div class="tl" [style.--i]="i">
+              <span class="tl-dot" [attr.data-a]="a.action"><app-icon [name]="actionIcon(a.action)" [size]="13" /></span>
+              <div><div class="small">{{ a.description }}</div><div class="tiny muted">{{ a.user?.name ?? 'System' }} · {{ timeAgo(a.created_at) }}</div></div>
+            </div>
+          } @empty { <p class="muted small">No activity yet.</p> }
+        </div>
+      </div>
+      <div class="card reveal" style="--i:13">
+        <div class="card-head"><div><h3>Latest circulars</h3><div class="sub">From the Office of the HCSF</div></div><span class="spacer"></span><a routerLink="/circulars" class="btn ghost sm">All</a></div>
+        <div class="card-body list">
+          @for (c of v.circulars; track c.id) {
+            <a class="circ" routerLink="/circulars" [queryParams]="{ open: c.id }">
+              <div class="row"><span class="mono muted tiny">{{ c.ref_no }}</span><span class="spacer"></span><app-status [value]="c.priority" /></div>
+              <b>{{ c.title }}</b>
+              <span class="tiny muted">{{ c.category }} · {{ date(c.published_at) }}</span>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="stats">@for (i of [1,2,3,4,5,6]; track i) { <div class="card skeleton" style="height:150px"></div> }</div>
+    <div class="grid g-main">@for (i of [1,2]; track i) { <div class="card skeleton" style="height:340px"></div> }</div>
+  }
+</div>

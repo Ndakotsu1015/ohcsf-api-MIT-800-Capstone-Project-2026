@@ -1,0 +1,88 @@
+<div class="page">
+  <app-page-header [title]="isRe ? 'Re-Deployment' : 'Deployment'" [icon]="isRe ? 'shuffle' : 'send'"
+    [subtitle]="isRe ? 'Move officers between MDAs and duty stations, with QR-secured letters' : 'Deploy newly enrolled officers to MDAs and duty stations'">
+    @if (canCreate()) { <button class="btn primary" (click)="openCreate()"><app-icon name="plus" [size]="16" /> New {{ isRe ? 're-deployment' : 'deployment' }}</button> }
+  </app-page-header>
+
+  <div class="stats">
+    <app-stat [label]="'Total ' + (isRe ? 're-deployments' : 'deployments')" [value]="stats()?.total" [icon]="isRe ? 'shuffle' : 'send'" [hint]="(stats()?.this_month ?? 0) + ' this month'" />
+    <app-stat label="Pending approval" [value]="stats()?.pending" icon="clock" color="var(--gold-500)" />
+    <app-stat label="Awaiting reporting" [value]="stats()?.approved" icon="file-text" color="var(--blue)" [hint]="(stats()?.overdue ?? 0) + ' past deadline'" />
+    <app-stat label="Reported for duty" [value]="stats()?.reported" icon="map-pin" color="var(--teal)" />
+  </div>
+
+  <div class="card list">
+    <div class="list-head">
+      <h3>{{ isRe ? 'Re-Deployment' : 'Deployment' }} List</h3>
+      <div class="seg">
+        @for (s of statuses; track s) { <button [class.on]="f['status'] === s" (click)="setStatus(s)">{{ s || 'All' }}</button> }
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search input-icon grow"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div>
+      <select class="input" style="width:auto" [(ngModel)]="f['category']" (ngModelChange)="load(1)">
+        <option value="">All categories</option>@for (c of l()?.deployment_categories ?? []; track c) {<option>{{ c }}</option>}
+      </select>
+      <select class="input" style="width:auto;max-width:240px" [(ngModel)]="f['ministry_id']" (ngModelChange)="load(1)">
+        <option value="">All MDAs</option>@for (m of l()?.ministries ?? []; track m.id) {<option [value]="m.id">{{ m.acronym || m.name }}</option>}
+      </select>
+    </div>
+
+    @if (loading() && !page()) { <app-skeleton-rows [count]="8" /> }
+    @else if (page()?.data?.length) {
+      <div class="table-wrap" [class.dim]="loading()">
+        <table class="table rows-click">
+          <thead><tr>
+            <th>IPPIS NO</th><th>Emp No</th><th>MDA's</th><th>Full Name</th><th>Duty station</th><th>Effective</th><th>Status</th>
+          </tr></thead>
+          <tbody>
+            @for (d of page()!.data; track d.id; let i = $index) {
+              <tr [style.--i]="i" (click)="view(d)" tabindex="0" (keydown.enter)="view(d)">
+                <td class="mono strong">IPPIS{{ d.employee?.ippis_no }}<div class="tiny muted ref">{{ d.ref_no }}</div></td>
+                <td class="mono">{{ d.employee?.file_no }}</td>
+                <td>
+                  @if (isRe) {
+                    <div class="move"><span class="mda">{{ d.from_ministry?.acronym || d.from_ministry?.name || '—' }}</span><app-icon name="arrow-right" [size]="13" /><span class="mda to" [title]="d.to_ministry?.name ?? ''">{{ d.to_ministry?.acronym || d.to_ministry?.name }}</span></div>
+                  } @else { <span class="mda-name">{{ d.to_ministry?.name }}</span> }
+                  <div class="tiny muted">{{ d.category }}</div>
+                </td>
+                <td><app-officer [e]="d.employee" /></td>
+                <td><div class="small station"><app-icon name="map-pin" [size]="13" /> {{ d.duty_station }}</div><div class="tiny muted">{{ d.to_state?.name }}</div></td>
+                <td class="nowrap small">{{ date(d.effective_date) }}
+                  @if (due(d); as u) { <div class="due" [class]="u.cls">{{ u.text }}</div> }</td>
+                <td><app-status [value]="d.status" /><div class="tiny muted" style="margin-top:3px">{{ timeAgo(d.decided_at ?? d.created_at) }}</div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginator [page]="page()" (go)="load($event)" />
+    } @else { <app-empty [icon]="isRe ? 'shuffle' : 'send'" [title]="'No ' + (isRe ? 're-deployments' : 'deployments') + ' found'" text="Nothing matches the selected filters." /> }
+  </div>
+
+  @if (open(); as id) { <app-deployment-detail [id]="id" (close)="closeDetail()" (changed)="refresh()" /> }
+
+  @if (creating()) {
+    <app-modal [title]="'New ' + (isRe ? 're-deployment' : 'deployment')" [icon]="isRe ? 'shuffle' : 'send'" subtitle="Routed to a Director / Permanent Secretary for approval. A QR-secured letter is issued on approval." [width]="680" (close)="creating.set(false)">
+      <div class="form-grid">
+        <div class="field span-all"><span>Officer <i class="req">*</i></span><app-employee-picker [(value)]="officer" />@if (errors()['employee_id']) {<small class="err">Select an officer.</small>}</div>
+        <label class="field"><span>Category</span><select class="input" [(ngModel)]="form['category']">@for (c of l()?.deployment_categories ?? []; track c) {<option>{{ c }}</option>}</select></label>
+        <label class="field"><span>Effective date <i class="req">*</i></span><input type="date" class="input" [class.invalid]="errors()['effective_date']" [(ngModel)]="form['effective_date']" /></label>
+        <label class="field span-all"><span>Receiving MDA <i class="req">*</i></span>
+          <select class="input" [class.invalid]="errors()['to_ministry_id']" [(ngModel)]="form['to_ministry_id']" (ngModelChange)="ministryChanged()"><option [ngValue]="undefined" disabled>Select MDA</option>@for (m of l()?.ministries ?? []; track m.id) {<option [ngValue]="m.id">{{ m.name }}</option>}</select>
+          @if (errors()['to_ministry_id']) {<small class="err">{{ errors()['to_ministry_id'] }}</small>}</label>
+        <label class="field"><span>Department</span><select class="input" [(ngModel)]="form['to_department_id']" (ngModelChange)="departmentChanged()" [disabled]="!departments().length"><option [ngValue]="null">—</option>@for (d of departments(); track d.id) {<option [ngValue]="d.id">{{ d.name }}</option>}</select></label>
+        <label class="field"><span>Unit</span><select class="input" [(ngModel)]="form['to_unit_id']" [disabled]="!units().length"><option [ngValue]="null">—</option>@for (u of units(); track u.id) {<option [ngValue]="u.id">{{ u.name }}</option>}</select></label>
+        <label class="field"><span>Duty state <i class="req">*</i></span><select class="input" [(ngModel)]="form['to_state_id']" (ngModelChange)="stateChanged()">@for (s of l()?.states ?? []; track s.id) {<option [ngValue]="s.id">{{ s.name }}</option>}</select></label>
+        <label class="field"><span>Duty station <i class="req">*</i></span><input class="input" list="stations" [class.invalid]="errors()['duty_station']" [(ngModel)]="form['duty_station']" />
+          <datalist id="stations">@for (s of stations(); track s) {<option [value]="s"></option>}</datalist></label>
+        <label class="field span-all"><span>Reason / justification <i class="req">*</i></span><textarea class="input" [class.invalid]="errors()['reason']" [(ngModel)]="form['reason']" placeholder="e.g. To fill the vacant Deputy Director (ICT) schedule following the 2025 manpower audit."></textarea></label>
+      </div>
+      <p class="tiny muted" style="margin-top:8px"><app-icon name="info" [size]="13" /> The reporting deadline defaults to the window set in Settings (14 days after the effective date).</p>
+      <ng-container footer>
+        <button class="btn" (click)="creating.set(false)">Cancel</button>
+        <button class="btn primary" [disabled]="saving()" (click)="save()">@if (saving()) {<span class="spin"></span>} Submit for approval</button>
+      </ng-container>
+    </app-modal>
+  }
+</div>

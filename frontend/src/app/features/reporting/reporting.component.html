@@ -1,0 +1,155 @@
+<div class="page">
+  <app-page-header title="Reporting Log" icon="qr" [subtitle]="desk() ? 'Scan the QR on a deployment letter or ID card to confirm an officer has reported for duty' : 'Present your QR at the receiving MDA when you resume'" />
+
+  @if (desk()) {
+    <div class="stats">
+      <app-stat label="Reported today" [value]="stats()?.today" icon="log-in" />
+      <app-stat label="This month" [value]="stats()?.this_month" icon="calendar-check" color="var(--blue)" />
+      <app-stat label="On-time reporting" [value]="stats()?.on_time_pct" suffix="%" [decimals]="1" icon="clock" color="var(--teal)" />
+      <app-stat label="Awaiting reporting" [value]="stats()?.awaiting" icon="hourglass" color="var(--gold-500)" [hint]="(stats()?.overdue ?? 0) + ' past their deadline'" />
+    </div>
+
+    <div class="scan-grid">
+      <div class="card pad">
+        <div class="h"><app-icon name="scan" [size]="18" /><b>QR scanner</b><span class="spacer"></span><span class="tiny muted">Letter · ID card · reference</span></div>
+        <app-qr-scanner (scanned)="resolve($event)" (failed)="scanError.set($event); toast.error('No QR found', $event)" />
+      </div>
+
+      <div class="card pad result">
+        @if (resolving()) {
+          <div class="waiting"><div class="radar"><i></i><i></i><app-icon name="qr" [size]="30" /></div><b>Checking the code…</b></div>
+        } @else if (logged(); as lg) {
+          <div class="done">
+            <div class="check"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg></div>
+            <h3>Reporting confirmed</h3>
+            <p class="muted">{{ result()?.employee?.title }} {{ result()?.employee?.full_name }} reported {{ lg.on_time ? 'on time' : 'after the deadline' }} at {{ date(lg.reported_at, { hour: '2-digit', minute: '2-digit' }) }} via {{ lg.method }}.</p>
+            <div class="row" style="justify-content:center;gap:8px"><button class="btn primary" (click)="scanAgain()"><app-icon name="scan" [size]="15" /> Scan next officer</button>
+              @if (result()?.deployment; as d) { <button class="btn" (click)="open.set(d.id)">View deployment</button> }</div>
+          </div>
+        } @else if (result(); as r) {
+          <div class="found">
+            <div class="auth" [class.ok]="!!r.deployment"><app-icon [name]="r.deployment ? 'badge-check' : 'alert'" [size]="18" />
+              {{ r.source === 'letter' ? 'Authentic deployment letter' : 'Valid officer ID card' }}</div>
+            <div class="officer">
+              <app-avatar [seed]="r.employee.id" [gender]="r.employee.gender" [photo]="r.employee.photo_url" [size]="76" />
+              <div><h3>{{ r.employee.title }} {{ r.employee.full_name }}</h3>
+                <div class="small muted">{{ r.employee.designation?.name }} · {{ r.employee.grade_level?.name }}</div>
+                <div class="tiny muted">IPPIS {{ r.employee.ippis_no }} · {{ r.employee.file_no }}</div></div>
+            </div>
+            @if (r.deployment; as d) {
+              <div class="dep">
+                <div class="row"><b class="mono">{{ d.ref_no }}</b><span class="spacer"></span><app-status [value]="d.status" /></div>
+                <div class="move"><span>{{ d.from_ministry?.acronym || d.from_ministry?.name || 'New appointment' }}</span><app-icon name="arrow-right" [size]="14" /><span class="to">{{ d.to_ministry?.acronym || d.to_ministry?.name }}</span></div>
+                <div class="small"><app-icon name="map-pin" [size]="13" /> {{ d.duty_station }}, {{ d.to_state?.name }}</div>
+                @if (due(d); as u) { @if (d.status === 'Approved') { <div class="due" [class]="u.cls"><app-icon name="clock" [size]="13" /> {{ u.text }} ({{ date(d.reporting_deadline) }})</div> } }
+              </div>
+              @if (r.can_report) {
+                <div class="bio">
+                  <app-fingerprint [state]="bioState()" [size]="54" />
+                  <div class="grow">
+                    <b class="small">Fingerprint check {{ r.require_biometric ? '(required)' : '(optional)' }}</b>
+                    <div class="tiny muted">@if (!r.employee.biometric) { No biometrics on file for this officer. } @else if (bioOk()) { Identity confirmed. } @else if (bioState() === 'fail') { No match. Try again or confirm by QR. } @else { Confirms the person in front of you is the officer. }</div>
+                  </div>
+                  @if (r.employee.biometric && !bioOk()) { <button class="btn sm" [disabled]="bioState() === 'scanning'" (click)="verifyFinger()">{{ bioState() === 'scanning' ? 'Matching…' : 'Scan finger' }}</button> }
+                </div>
+                <textarea class="input" rows="2" [(ngModel)]="remarks" placeholder="Remarks (optional), e.g. Resumed with original letter; documents filed."></textarea>
+                <div class="row" style="gap:8px;margin-top:12px">
+                  <button class="btn" (click)="scanAgain()">Cancel</button><span class="spacer"></span>
+                  <button class="btn primary" [disabled]="logging() || (r.require_biometric && !bioOk())" (click)="confirm()">@if (logging()) {<span class="spin"></span>} <app-icon name="log-in" [size]="15" /> Confirm reporting</button>
+                </div>
+              } @else {
+                <div class="note">{{ d.status === 'Reported' ? 'This officer has already reported for this deployment' + (d.reporting_log ? ' on ' + date(d.reporting_log.reported_at) : '') + '.' : 'This deployment is ' + d.status.toLowerCase() + ' and cannot be reported.' }}</div>
+                <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn" (click)="scanAgain()"><app-icon name="scan" [size]="15" /> Scan another</button></div>
+              }
+            } @else {
+              <div class="note">This officer has no approved deployment awaiting reporting.</div>
+              <div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn" (click)="scanAgain()"><app-icon name="scan" [size]="15" /> Scan another</button></div>
+            }
+          </div>
+        } @else {
+          <div class="waiting idle">
+            <div class="qr-ghost"><app-icon name="qr" [size]="56" /><span class="sweep"></span></div>
+            <b>Waiting for a scan</b>
+            <p class="small muted">Ask the officer to present the QR on their deployment letter or ID card.@if (scanError()) { <br /><span class="err">{{ scanError() }}</span> }</p>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    @if (mine(); as d) {
+      <div class="card mine">
+        <div><span class="kicker">Your re-deployment letter</span><h3>Report to {{ d.to_ministry?.name }}</h3>
+          <p class="muted">{{ d.duty_station }}, {{ d.to_state?.name }} · by <b>{{ date(d.reporting_deadline) }}</b>. Show this QR to the HR desk officer when you arrive.</p>
+          <a class="btn primary" routerLink="/redeployment" [queryParams]="{ id: d.id }"><app-icon name="file-text" [size]="15" /> Open my letter</a></div>
+        <div class="bigqr"><app-qr [data]="verifyUrl(d.qr_token)" [size]="180" /><small class="mono">{{ d.ref_no }}</small></div>
+      </div>
+    } @else {
+      <div class="card pad info-card"><app-icon name="info" [size]="18" /> You have no deployment awaiting reporting. When a deployment is approved, your letter's QR appears here.</div>
+    }
+  }
+
+  <div class="card list">
+    <div class="list-head">
+      <h3>{{ desk() ? 'Reporting Log' : 'My reporting history' }}</h3>
+      @if (desk()) {
+        <div class="seg">
+          <button [class.on]="tab() === 'log'" (click)="tab.set('log')"><app-icon name="clipboard" [size]="15" /> Logged</button>
+          <button [class.on]="tab() === 'awaiting'" (click)="tab.set('awaiting')"><app-icon name="hourglass" [size]="15" /> Awaiting <b>{{ awaiting()?.total }}</b></button>
+        </div>
+      }
+    </div>
+
+    @if (tab() === 'log') {
+      <div class="toolbar">
+        <div class="search input-icon grow"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search officer, IPPIS or reference" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div>
+        <select class="input" style="width:auto" [(ngModel)]="f['method']" (ngModelChange)="loadLogs(1)"><option value="">All methods</option><option>QR Scan</option><option>Biometric</option><option>Manual</option></select>
+        <select class="input" style="width:auto" [(ngModel)]="f['on_time']" (ngModelChange)="loadLogs(1)"><option value="">On time &amp; late</option><option value="1">On time</option><option value="0">Late</option></select>
+      </div>
+      @if (loading() && !logs()) { <app-skeleton-rows [count]="6" /> }
+      @else if (logs()?.data?.length) {
+        <div class="table-wrap" [class.dim]="loading()">
+          <table class="table rows-click">
+            <thead><tr><th>Officer</th><th>Deployment</th><th>MDA</th><th>Reported</th><th>Method</th><th>Timeliness</th><th>Verified by</th></tr></thead>
+            <tbody>
+              @for (lg of logs()!.data; track lg.id; let i = $index) {
+                <tr [style.--i]="i" (click)="open.set(lg.deployment_id)">
+                  <td><app-officer [e]="lg.employee" [sub]="'IPPIS ' + lg.employee?.ippis_no" /></td>
+                  <td class="mono small">{{ lg.deployment?.ref_no }}<div class="tiny muted">{{ lg.deployment?.type }}</div></td>
+                  <td><span class="mda">{{ lg.ministry?.acronym || lg.ministry?.name }}</span><div class="tiny muted station">{{ lg.location }}</div></td>
+                  <td class="nowrap small">{{ date(lg.reported_at, { day: 'numeric', month: 'short', year: 'numeric' }) }}<div class="tiny muted">{{ date(lg.reported_at, { hour: '2-digit', minute: '2-digit' }) }}</div></td>
+                  <td><span class="method" [attr.data-m]="lg.method"><app-icon [name]="lg.method === 'QR Scan' ? 'qr' : lg.method === 'Biometric' ? 'fingerprint' : 'keyboard'" [size]="13" /> {{ lg.method }}</span></td>
+                  <td><span class="time" [class.late]="!lg.on_time">{{ lg.on_time ? 'On time' : 'Late' }}</span></td>
+                  <td class="small">{{ lg.verifier?.name }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginator [page]="logs()" (go)="loadLogs($event)" />
+      } @else { <app-empty icon="clipboard" title="No reporting logged" text="Scanned arrivals appear here." /> }
+    } @else {
+      @if (awaiting()?.data?.length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Officer</th><th>Deployment</th><th>To</th><th>Effective</th><th>Deadline</th><th></th></tr></thead>
+            <tbody>
+              @for (d of awaiting()!.data; track d.id; let i = $index) {
+                <tr [style.--i]="i">
+                  <td><app-officer [e]="d.employee" [sub]="'IPPIS ' + d.employee?.ippis_no" /></td>
+                  <td class="mono small"><a href="javascript:void(0)" (click)="open.set(d.id)">{{ d.ref_no }}</a><div class="tiny muted">{{ d.type }}</div></td>
+                  <td><span class="mda">{{ d.to_ministry?.acronym || d.to_ministry?.name }}</span><div class="tiny muted station">{{ d.duty_station }}</div></td>
+                  <td class="nowrap small">{{ date(d.effective_date) }}</td>
+                  <td class="nowrap small">{{ date(d.reporting_deadline) }}@if (due(d); as u) {<div class="due" [class]="u.cls">{{ u.text }}</div>}</td>
+                  <td class="text-right"><button class="btn sm" (click)="manual(d)"><app-icon name="log-in" [size]="14" /> Log</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-paginator [page]="awaiting()" (go)="loadAwaiting($event)" />
+      } @else { <app-empty icon="check-circle" title="Everyone has reported" text="No approved deployments are awaiting reporting." /> }
+    }
+  </div>
+
+  @if (open(); as id) { <app-deployment-detail [id]="id" (close)="open.set(null)" (changed)="loadAwaiting()" /> }
+</div>

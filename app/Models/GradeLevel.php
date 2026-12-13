@@ -2,43 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GradeLevel extends Model
 {
-    use HasFactory;
+    use LogsActivity;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name',
-        'description',
-        'cadre_id',
-    ];
+    protected $guarded = ['id'];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'id' => 'integer',
-        'cadre_id' => 'integer',
-    ];
+    protected $casts = ['min_salary' => 'float', 'max_salary' => 'float'];
 
-    public function cadre(): BelongsTo
+    public function employees(): HasMany
     {
-        return $this->belongsTo(Cadre::class);
-    }
-
-    public function deployments(): HasMany
-    {
-        return $this->hasMany(Deployment::class);
+        return $this->hasMany(Employee::class);
     }
 }

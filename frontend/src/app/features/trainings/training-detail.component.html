@@ -1,0 +1,62 @@
+<div class="page">
+  <a class="back" routerLink="/trainings"><app-icon name="arrow-left" [size]="16" /> All programmes</a>
+  @if (t(); as t) {
+    <section class="hero">
+      <div class="row"><span class="badge plain" style="--c:#fff;background:rgba(255,255,255,.15)">{{ t.category }}</span><app-status [value]="t.status" /></div>
+      <h1>{{ t.title }}</h1>
+      <div class="meta">
+        <span><app-icon name="building" [size]="14" /> {{ t.provider }}</span>
+        <span><app-icon name="map" [size]="14" /> {{ t.venue }} · {{ t.mode }}</span>
+        <span><app-icon name="calendar" [size]="14" /> {{ date(t.start_date) }} – {{ date(t.end_date) }}</span>
+      </div>
+      @if (t.description) { <p style="margin-top:12px;max-width:760px;color:#d7f5e8">{{ t.description }}</p> }
+    </section>
+
+    <div class="stats">
+      <app-stat label="Participants" [value]="counts().total" icon="users" [hint]="'Capacity ' + t.capacity" />
+      <app-stat label="Completed" [value]="counts().completed" icon="award" color="var(--gold-500)" />
+      <app-stat label="Average score" [value]="counts().avg" suffix="%" icon="target" color="var(--blue)" />
+      <app-stat label="Programme cost (₦)" [value]="counts().cost" icon="wallet" color="var(--purple)" [hint]="naira(t.cost_per_head) + ' per head'" />
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h3>Participants</h3><div class="sub">Nominations, attendance, scores and certificates</div></div><span class="spacer"></span>
+        @if (auth.canManageStaff()) { <button class="btn primary sm" (click)="enrolling.set(true)"><app-icon name="user-plus" [size]="15" /> Nominate officers</button> }</div>
+      <div class="card-body" style="padding:12px 0 0">
+        @if (t.participants?.length) {
+          <div class="table-wrap"><table class="table">
+            <thead><tr><th>Officer</th><th>MDA</th><th>Status</th><th>Score</th><th>Certificate</th><th></th></tr></thead>
+            <tbody>
+              @for (p of t.participants; track p.id; let i = $index) {
+                <tr [style.--i]="i">
+                  <td><a class="row" [routerLink]="['/staff', p.employee.id]" style="color:inherit;text-decoration:none"><app-avatar [seed]="p.employee.id" [gender]="p.employee.gender" [photo]="p.employee.photo_url" [size]="34" /><div><div class="strong">{{ p.employee.full_name }}</div><div class="tiny muted">{{ p.employee.file_no }} · {{ p.employee.grade_level?.name }}</div></div></a></td>
+                  <td>{{ p.employee.ministry?.acronym }}</td>
+                  <td>
+                    @if (auth.canManageStaff()) {
+                      <select class="input" style="height:34px;width:130px" [(ngModel)]="p.status" (ngModelChange)="update(p)">@for (s of ['Nominated', 'Attending', 'Completed', 'Absent']; track s) {<option>{{ s }}</option>}</select>
+                    } @else { <app-status [value]="p.status" /> }
+                  </td>
+                  <td>
+                    @if (auth.canManageStaff()) { <input type="number" min="0" max="100" class="input score" [(ngModel)]="p.score" (change)="update(p)" /> }
+                    @else { {{ p.score ?? '—' }} }
+                  </td>
+                  <td>@if (p.certificate_no) {<span class="badge plain" style="--c: var(--gold-500)"><app-icon name="award" [size]="12" /> {{ p.certificate_no }}</span>} @else {<span class="muted">—</span>}</td>
+                  <td class="text-right">@if (auth.canManageStaff()) {<button class="btn ghost sm icon" (click)="remove(p.id)" title="Remove"><app-icon name="trash" [size]="15" /></button>}</td>
+                </tr>
+              }
+            </tbody>
+          </table></div>
+        } @else { <app-empty icon="users" title="No participants yet" text="Nominate officers to this programme." /> }
+      </div>
+    </div>
+
+    @if (enrolling()) {
+      <app-modal title="Nominate officers" icon="user-plus" [subtitle]="t.title" (close)="enrolling.set(false)">
+        <app-employee-picker [value]="picked" (valueChange)="addToQueue($event)" />
+        <div class="queue">@for (q of queue(); track q.id) {<span><app-avatar [seed]="q.id" [gender]="q.gender" [photo]="q.photo_url" [size]="24" />{{ q.name }}<button (click)="queue.set(queue().filter(x => x.id !== q.id))"><app-icon name="x" [size]="12" /></button></span>}</div>
+        @if (!queue().length) { <p class="small muted" style="margin-top:12px">Search and select one or more officers.</p> }
+        <ng-container footer><button class="btn" (click)="enrolling.set(false)">Cancel</button><button class="btn primary" [disabled]="!queue().length" (click)="enroll()">Nominate {{ queue().length || '' }}</button></ng-container>
+      </app-modal>
+    }
+  } @else { <div class="card skeleton" style="height:260px"></div> }
+</div>

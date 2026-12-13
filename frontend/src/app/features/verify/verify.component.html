@@ -1,0 +1,85 @@
+<div class="bg"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <header class="brand">
+    <span class="flag"><i></i><i></i><i></i></span>
+    <div><b>Office of the Head of the Civil Service of the Federation</b><small>Document &amp; identity verification</small></div>
+  </header>
+
+  @if (loading()) {
+    <div class="panel center">
+      <div class="scan"><app-icon name="qr" [size]="54" /><span class="beam"></span></div>
+      <h2>Verifying…</h2><p class="muted">Checking the code against OHCSF records</p>
+    </div>
+  } @else if (result(); as r) {
+    @if (r.valid && r.data; as d) {
+      <div class="panel">
+        <div class="seal ok"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg></div>
+        <h2 class="center">Authentic {{ r.kind === 'officer' ? 'officer ID' : r.kind === 'deployment' ? (d.type === 'Deployment' ? 'deployment letter' : 're-deployment letter') : 'request slip' }}</h2>
+        <p class="center muted small">Verified {{ date(checkedAt().toISOString(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</p>
+
+        @if (officer(); as o) {
+          <div class="officer">
+            <app-avatar [seed]="o.seed" [gender]="o.gender" [photo]="o.photo_url" [size]="84" />
+            <div><h3>{{ o.name }}</h3><div class="small">{{ o.designation }}</div><div class="tiny muted">{{ o.grade_level }} · IPPIS {{ o.ippis_masked }}</div></div>
+          </div>
+        }
+
+        @switch (r.kind) {
+          @case ('officer') {
+            <dl class="facts">
+              <div><dt>Current MDA</dt><dd>{{ d.ministry }}</dd></div>
+              <div><dt>Employment</dt><dd><app-status [value]="d.employment_status" /></dd></div>
+              <div><dt>Enrollment</dt><dd><app-status [value]="d.enrollment_status" /></dd></div>
+              <div><dt>Biometrics</dt><dd>{{ d.biometrics ? 'On file' : 'Not captured' }}</dd></div>
+            </dl>
+          }
+          @case ('deployment') {
+            <div class="move"><div><small>From</small><b>{{ d.from ?? 'New appointment' }}</b></div><app-icon name="arrow-right" [size]="20" /><div><small>To</small><b>{{ d.to }}</b></div></div>
+            <dl class="facts">
+              <div><dt>Reference</dt><dd class="mono">{{ d.ref_no }}</dd></div>
+              <div><dt>Status</dt><dd><app-status [value]="d.status" /></dd></div>
+              <div><dt>Duty station</dt><dd>{{ d.duty_station }}{{ d.state ? ', ' + d.state : '' }}</dd></div>
+              <div><dt>Effective</dt><dd>{{ date(d.effective_date) }}</dd></div>
+              <div><dt>Report by</dt><dd>{{ date(d.reporting_deadline) }}</dd></div>
+              <div><dt>{{ d.reported_at ? 'Reported' : 'Letter issued' }}</dt><dd>{{ date(d.reported_at ?? d.issued_at) }}</dd></div>
+            </dl>
+          }
+          @case ('request') {
+            <dl class="facts">
+              <div><dt>Reference</dt><dd class="mono">{{ d.ref_no }}</dd></div>
+              <div><dt>Status</dt><dd><app-status [value]="d.status" /></dd></div>
+              <div><dt>Preferred MDA</dt><dd>{{ d.preferred }}</dd></div>
+              <div><dt>Submitted</dt><dd>{{ date(d.submitted_at) }}</dd></div>
+            </dl>
+          }
+        }
+
+        @if (d.timeline?.length) {
+          <ol class="steps">
+            @for (t of d.timeline; track $index; let i = $index) { <li [style.--i]="i" [attr.data-s]="t.stage"><b>{{ t.title }}</b><small>{{ date(t.created_at) }}</small></li> }
+          </ol>
+        }
+        <p class="privacy"><app-icon name="lock" [size]="13" /> Personal details are withheld. Contact OHCSF HRM for official confirmation.</p>
+      </div>
+    } @else {
+      <div class="panel">
+        <div class="seal bad"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="M18 18l16 16M34 18 18 34" /></svg></div>
+        <h2 class="center">Not verified</h2>
+        <p class="center muted">{{ r.message ?? 'This code does not match any OHCSF record.' }}</p>
+        <p class="center small warn">If you were given this document, it may be forged. Please report it to the nearest Federal Secretariat.</p>
+      </div>
+    }
+  } @else {
+    <div class="panel center">
+      <div class="scan idle"><app-icon name="route" [size]="48" /></div>
+      <h2>Track a request</h2><p class="muted">Enter the reference on your slip or letter.</p>
+    </div>
+  }
+
+  <form class="trackbox" (submit)="$event.preventDefault(); track()">
+    <app-icon name="search" [size]="16" />
+    <input name="q" [(ngModel)]="q" placeholder="OHCSF/RRQ/2026/00012" aria-label="Reference number" />
+    <button class="btn primary sm" type="submit">Track</button>
+  </form>
+  <p class="foot"><a routerLink="/login">Staff sign in</a> · Federal Republic of Nigeria</p>
+</div>

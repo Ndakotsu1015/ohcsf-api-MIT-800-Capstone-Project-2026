@@ -1,0 +1,22 @@
+:host { display: block; }
+.seg { display: flex; padding: 3px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+.seg button { height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-family: inherit; font-weight: 600; font-size: 12.5px; cursor: pointer; transition: all .2s; }
+.seg button.on { background: var(--green-600); color: #fff; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 20px; }
+.layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+.side { position: sticky; top: calc(var(--topbar-h) + 20px); }
+.dim { opacity: .5; transition: opacity .2s; }
+.month { position: relative; padding-left: 26px; padding-bottom: 18px; animation: fadeUp .5s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+.month::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 0; width: 2px; background: var(--border); }
+.month:last-child::before { display: none; }
+.m-label { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; position: relative; }
+.dot { position: absolute; left: -26px; width: 14px; height: 14px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px color-mix(in srgb, var(--orange) 20%, transparent); }
+.m-list { display: flex; flex-direction: column; gap: 6px; }
+.person { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-decoration: none; transition: transform .2s var(--ease), box-shadow .2s; }
+.person:hover { transform: translateX(4px); box-shadow: var(--shadow); background: var(--surface); }
+.p-main { flex: 1; min-width: 0; display: flex; flex-direction: column; } .p-main b { font-size: 13.5px; } .p-main span { font-size: 12px; color: var(--muted); }
+.p-side { text-align: right; display: flex; flex-direction: column; } .p-side b { font-size: 13.5px; } .p-side span { font-size: 11.5px; color: var(--muted); }
+.note { display: flex; gap: 10px; margin-top: 16px; padding: 12px; border-radius: 12px; background: var(--gold-100); color: var(--text-2); font-size: 12.5px; line-height: 1.5; }
+.note app-icon { color: var(--gold-500); margin-top: 2px; }
+@media (max-width: 1300px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }

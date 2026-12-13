@@ -2,49 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ministry extends Model
 {
-    use HasFactory;
-    protected $table = 'ministries';
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name',
-    ];
+    use LogsActivity;
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'id' => 'integer',
-    ];
+    protected $guarded = ['id'];
 
-    /**
-     * Get all of the agencies for the Ministry
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
     public function agencies(): HasMany
     {
         return $this->hasMany(Agency::class);
     }
 
-    /**
-     * Get all of the branches for the Ministry
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function branches(): HasMany
+    public function departments(): HasMany
     {
-        return $this->hasMany(Branch::class, 'relation_id')->where('source', 'Ministry');
+        return $this->hasMany(Department::class);
+    }
+
+    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class);
     }
 }

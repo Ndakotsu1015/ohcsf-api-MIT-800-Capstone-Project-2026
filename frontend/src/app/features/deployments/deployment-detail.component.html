@@ -1,0 +1,73 @@
+<app-modal [drawer]="true" [width]="760" [title]="d()?.ref_no ?? 'Loading…'" icon="send" [subtitle]="d() ? (d()!.type + ' · ' + d()!.category) : ''" (close)="close.emit()">
+  @if (d(); as d) {
+    <div class="hero">
+      <app-officer [e]="d.employee" [size]="52" [sub]="'IPPIS ' + d.employee?.ippis_no + ' · ' + (d.employee?.grade_level?.name ?? '')" />
+      <span class="spacer"></span>
+      <app-status [value]="d.status" />
+    </div>
+
+    <div class="route">
+      <div class="node from"><small>{{ d.type === 'Deployment' ? 'Source' : 'From' }}</small><b>{{ d.from_ministry?.acronym || d.from_ministry?.name || 'Recruitment pool' }}</b><span>{{ d.from_ministry?.name ?? 'New appointment' }}</span></div>
+      <div class="path" [class.moving]="d.status !== 'Rejected'"><i></i><span class="plane"><app-icon name="send" [size]="16" /></span></div>
+      <div class="node to"><small>To</small><b>{{ d.to_ministry?.acronym || d.to_ministry?.name }}</b><span>{{ d.to_ministry?.name }}</span></div>
+    </div>
+
+    <div class="tabs">
+      <button [class.on]="tab() === 'overview'" (click)="tab.set('overview')"><app-icon name="info" [size]="15" /> Overview</button>
+      <button [class.on]="tab() === 'timeline'" (click)="tab.set('timeline')"><app-icon name="route" [size]="15" /> Tracking</button>
+      <button [class.on]="tab() === 'letter'" (click)="tab.set('letter')" [disabled]="d.status === 'Rejected'"><app-icon name="file-text" [size]="15" /> Letter &amp; QR</button>
+    </div>
+
+    @switch (tab()) {
+      @case ('overview') {
+        <div class="grid2 fade">
+          <div class="kv"><small>Duty station</small><b><app-icon name="map-pin" [size]="14" /> {{ d.duty_station }}</b><span>{{ d.to_state?.name }}{{ d.to_state ? ' State' : '' }}</span></div>
+          <div class="kv"><small>Department</small><b>{{ d.to_department?.name ?? '—' }}</b>@if (d.to_unit) {<span>{{ d.to_unit.name }}</span>}</div>
+          <div class="kv"><small>Effective date</small><b>{{ date(d.effective_date) }}</b></div>
+          <div class="kv"><small>Report by</small><b>{{ date(d.reporting_deadline) }}</b><span class="dl" [class]="deadline(d).cls">{{ deadline(d).text }}</span></div>
+          <div class="kv"><small>Raised by</small><b>{{ d.requester?.name ?? '—' }}</b><span>{{ timeAgo(d.created_at) }}</span></div>
+          <div class="kv"><small>Decision</small><b>{{ d.approver?.name ?? 'Awaiting approval' }}</b>@if (d.decided_at) {<span>{{ date(d.decided_at) }}</span>}</div>
+        </div>
+        <div class="reason"><small>Reason / justification</small><p>{{ d.reason }}</p>
+          @if (d.request) { <a class="tiny" [routerLink]="['/requests']" [queryParams]="{ search: d.request.ref_no }">From request {{ d.request.ref_no }} ({{ d.request.reason_category }}) →</a> }
+          @if (d.remarks) { <small style="margin-top:10px">Minute</small><p>{{ d.remarks }}</p> }
+        </div>
+        @if (d.reporting_log; as r) {
+          <div class="reported fade"><app-icon name="map-pin" [size]="20" />
+            <div><b>Reported for duty {{ date(r.reported_at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}</b>
+              <div class="small">Verified by {{ r.verifier?.name }} via {{ r.method }} · {{ r.location }}</div></div></div>
+        }
+      }
+      @case ('timeline') { <div class="fade" style="padding:6px 2px"><app-timeline [events]="d.events ?? []" /></div> }
+      @case ('letter') {
+        <div class="fade">
+          @if (d.status === 'Pending') { <div class="note"><app-icon name="info" [size]="16" /> Draft preview. The letter becomes valid once the deployment is approved.</div> }
+          <app-deployment-letter [d]="d" />
+          <div class="qrline">
+            <app-qr [data]="verifyUrl(d.qr_token)" [size]="64" [emblem]="false" />
+            <div class="small"><b>Verification link</b><br /><span class="muted tiny">{{ verifyUrl(d.qr_token) }}</span></div>
+            <button class="btn sm ghost" (click)="copy(verifyUrl(d.qr_token))"><app-icon name="copy" [size]="14" /></button>
+          </div>
+        </div>
+      }
+    }
+  } @else {
+    <div class="loading"><span class="spin"></span> Loading deployment…</div>
+  }
+
+  <ng-container footer>
+    @if (d(); as d) {
+      @if (d.status === 'Approved' && auth.canManageStaff()) { <a class="btn" routerLink="/reporting" [queryParams]="{ code: d.ref_no }"><app-icon name="qr" [size]="15" /> Log reporting</a> }
+      <span class="spacer"></span>
+      @if (d.status === 'Pending' && auth.canApprove()) { <button class="btn primary" (click)="deciding.set(true)"><app-icon name="check-circle" [size]="15" /> Review &amp; decide</button> }
+      @else { <button class="btn" (click)="close.emit()">Close</button> }
+    }
+  </ng-container>
+</app-modal>
+
+@if (deciding() && d(); as d) {
+  <app-decision [title]="'Decide on ' + d.type.toLowerCase()" endpoint="deployments" [recordId]="d.id" (close)="deciding.set(false)" (decided)="decided()">
+    <app-officer [e]="d.employee" [link]="false" [sub]="(d.from_ministry?.acronym || 'New appointment') + ' → ' + (d.to_ministry?.acronym || d.to_ministry?.name) + ' · effective ' + date(d.effective_date)" />
+    <p class="small" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--surface-2)">{{ d.reason }}</p>
+  </app-decision>
+}

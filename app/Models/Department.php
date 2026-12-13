@@ -2,42 +2,31 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Department extends Model
 {
-    use HasFactory;
+    use LogsActivity;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name',
-        'branch_id',
-    ];
+    protected $guarded = ['id'];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'id' => 'integer',
-        'branch_id' => 'integer',
-    ];
+    protected $casts = ['is_technical' => 'boolean'];
 
-    public function divisions(): HasMany
+    public function ministry(): BelongsTo
     {
-        return $this->hasMany(Division::class);
+        return $this->belongsTo(Ministry::class);
     }
 
-    public function branch(): BelongsTo
+    public function units(): HasMany
     {
-        return $this->belongsTo(Branch::class);
+        return $this->hasMany(Unit::class);
+    }
+
+    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class);
     }
 }

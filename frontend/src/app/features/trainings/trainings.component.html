@@ -1,0 +1,63 @@
+<div class="page">
+  <app-page-header title="Training & Capacity Building" icon="graduation" subtitle="Programmes run with ASCON, PSIN, Federal Training Centres and partners">
+    @if (auth.canManageStaff()) { <button class="btn primary" (click)="openCreate()"><app-icon name="plus" [size]="16" /> New programme</button> }
+  </app-page-header>
+
+  <div class="card bar">
+    <div class="toolbar" style="border:0">
+      <div class="row wrap" style="gap:6px">@for (s of ['', 'Planned', 'Ongoing', 'Completed', 'Cancelled']; track s) {<button class="chip" [class.active]="f['status'] === s" (click)="setStatus(s)">{{ s || 'All' }}</button>}</div>
+      <span class="spacer"></span>
+      <select class="input" style="width:auto" [(ngModel)]="f['category']" (ngModelChange)="load(1)"><option value="">All categories</option>@for (c of categories; track c) {<option>{{ c }}</option>}</select>
+      <div class="search input-icon"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search title, provider, venue" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div>
+    </div>
+  </div>
+
+  @if (page()?.data?.length) {
+    <div class="tgrid" [class.dim]="loading()">
+      @for (t of page()!.data; track t.id; let i = $index) {
+        <a class="tcard card hover" [routerLink]="['/trainings', t.id]" [style.--i]="i">
+          <div class="banner" [attr.data-status]="t.status">
+            <span class="ticon"><app-icon [name]="icon(t.category)" [size]="22" /></span>
+            <app-status [value]="t.status" />
+          </div>
+          <div class="tbody">
+            <span class="cat">{{ t.category }}</span>
+            <h4>{{ t.title }}</h4>
+            <p class="small muted truncate">{{ t.provider }}</p>
+            <div class="meta">
+              <span><app-icon name="calendar" [size]="13" /> {{ date(t.start_date, { day: 'numeric', month: 'short' }) }} · {{ days(t) }}d</span>
+              <span><app-icon name="map" [size]="13" /> {{ t.venue }}</span>
+              <span><app-icon name="globe" [size]="13" /> {{ t.mode }}</span>
+            </div>
+            <div class="cap">
+              <div class="row tiny"><span>{{ t.participants_count ?? 0 }} / {{ t.capacity }} participants</span><span class="spacer"></span><b>{{ naira(t.cost_per_head) }}</b><span class="muted">/head</span></div>
+              <div class="meter"><i [style.width.%]="((t.participants_count ?? 0) / t.capacity) * 100"></i></div>
+            </div>
+          </div>
+        </a>
+      }
+    </div>
+    <div class="card" style="margin-top:16px"><app-paginator [page]="page()" (go)="load($event)" /></div>
+  } @else if (loading()) {
+    <div class="tgrid">@for (i of [1,2,3,4,5,6]; track i) {<div class="card skeleton" style="height:280px"></div>}</div>
+  } @else { <div class="card"><app-empty icon="graduation" title="No training programmes" /></div> }
+
+  @if (creating()) {
+    <app-modal title="New training programme" icon="graduation" [width]="680" (close)="creating.set(false)">
+      <div class="form-grid">
+        <label class="field span-all"><span>Title <i class="req">*</i></span><input class="input" [class.invalid]="errors()['title']" [(ngModel)]="form['title']" placeholder="e.g. Strategic Leadership for Directors" /></label>
+        <label class="field"><span>Provider</span><select class="input" [(ngModel)]="form['provider']">@for (p of providers; track p) {<option>{{ p }}</option>}</select></label>
+        <label class="field"><span>Category</span><select class="input" [(ngModel)]="form['category']">@for (c of categories; track c) {<option>{{ c }}</option>}</select></label>
+        <label class="field"><span>Venue <i class="req">*</i></span><input class="input" [class.invalid]="errors()['venue']" [(ngModel)]="form['venue']" placeholder="e.g. ASCON, Topo-Badagry" /></label>
+        <label class="field"><span>Mode</span><select class="input" [(ngModel)]="form['mode']">@for (m of ['Physical', 'Virtual', 'Hybrid']; track m) {<option>{{ m }}</option>}</select></label>
+        <label class="field"><span>Start date <i class="req">*</i></span><input type="date" class="input" [class.invalid]="errors()['start_date']" [(ngModel)]="form['start_date']" /></label>
+        <label class="field"><span>End date <i class="req">*</i></span><input type="date" class="input" [class.invalid]="errors()['end_date']" [(ngModel)]="form['end_date']" /></label>
+        <label class="field"><span>Capacity</span><input type="number" class="input" [(ngModel)]="form['capacity']" /></label>
+        <label class="field"><span>Cost per head (₦)</span><input type="number" class="input" [(ngModel)]="form['cost_per_head']" /></label>
+        <label class="field"><span>Status</span><select class="input" [(ngModel)]="form['status']">@for (s of ['Planned', 'Ongoing', 'Completed', 'Cancelled']; track s) {<option>{{ s }}</option>}</select></label>
+        <label class="field span-all"><span>Description</span><textarea class="input" [(ngModel)]="form['description']"></textarea></label>
+      </div>
+      <ng-container footer><button class="btn" (click)="creating.set(false)">Cancel</button><button class="btn primary" [disabled]="saving()" (click)="save()">@if (saving()) {<span class="spin"></span>} Create programme</button></ng-container>
+    </app-modal>
+  }
+</div>

@@ -1,0 +1,58 @@
+<div class="page">
+  <app-page-header title="Circulars & Memos" icon="megaphone" subtitle="Official communications from the Office of the Head of the Civil Service of the Federation">
+    @if (canWrite()) { <button class="btn primary" (click)="openCreate()"><app-icon name="plus" [size]="16" /> Publish circular</button> }
+  </app-page-header>
+
+  <div class="layout">
+    <div class="card">
+      <div class="toolbar" style="flex-direction:column;align-items:stretch">
+        <div class="input-icon"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search title, reference or content" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div>
+        <div class="row wrap" style="gap:6px">@for (c of ['', 'Circular', 'Memo', 'Announcement', 'Event']; track c) {<button class="chip" [class.active]="f['category'] === c" (click)="f['category'] = c; load(1)">{{ c || 'All' }}</button>}</div>
+      </div>
+      <div class="list">
+        @for (c of page()?.data ?? []; track c.id; let i = $index) {
+          <button class="item" [class.on]="selected()?.id === c.id" (click)="selected.set(c)" [style.--i]="i">
+            <div class="row"><span class="mono tiny muted">{{ c.ref_no }}</span><span class="spacer"></span>@if (c.priority !== 'Normal') {<app-status [value]="c.priority" />}</div>
+            <b>{{ c.title }}</b>
+            <span class="tiny muted">{{ c.category }} · {{ date(c.published_at) }}</span>
+          </button>
+        } @empty { <app-empty icon="megaphone" title="No circulars" /> }
+      </div>
+      <app-paginator [page]="page()" (go)="load($event)" />
+    </div>
+
+    <div class="card reader">
+      @if (selected(); as c) {
+        <div class="letterhead">
+          <div class="flag"><i></i><i></i><i></i></div>
+          <h5>Office of the Head of the Civil Service of the Federation</h5>
+          <p>Federal Secretariat Complex, Phase II, Shehu Shagari Way, Abuja</p>
+        </div>
+        @for (x of [c]; track x.id) {
+        <article class="doc">
+          <div class="row wrap"><span class="mono small">Ref: {{ c.ref_no }}</span><span class="spacer"></span><span class="small muted">{{ date(c.published_at, { day: 'numeric', month: 'long', year: 'numeric' }) }}</span></div>
+          <div class="row" style="margin-top:10px;gap:8px"><span class="badge plain" style="--c: var(--green-600)">{{ c.category }}</span><app-status [value]="c.priority" /></div>
+          <h2>{{ c.title }}</h2>
+          <div class="body">{{ c.body }}</div>
+          <div class="sign"><b>{{ c.author?.name ?? 'Head of the Civil Service of the Federation' }}</b><span class="muted">For: Head of the Civil Service of the Federation</span></div>
+          <div class="row" style="margin-top:24px"><button class="btn sm" (click)="print()"><app-icon name="file" [size]="14" /> Print</button></div>
+        </article>
+        }
+      } @else { <app-empty icon="file" title="Select a circular to read" /> }
+    </div>
+  </div>
+
+  @if (creating()) {
+    <app-modal title="Publish circular" icon="megaphone" [width]="720" (close)="creating.set(false)">
+      <div class="form-grid">
+        <label class="field"><span>Reference no.</span><input class="input mono" [class.invalid]="errors()['ref_no']" [(ngModel)]="form['ref_no']" /></label>
+        <label class="field"><span>Publish date</span><input type="date" class="input" [(ngModel)]="form['published_at']" /></label>
+        <label class="field"><span>Category</span><select class="input" [(ngModel)]="form['category']">@for (c of ['Circular', 'Memo', 'Announcement', 'Event']; track c) {<option>{{ c }}</option>}</select></label>
+        <label class="field"><span>Priority</span><select class="input" [(ngModel)]="form['priority']">@for (c of ['Normal', 'Important', 'Urgent']; track c) {<option>{{ c }}</option>}</select></label>
+        <label class="field span-all"><span>Title <i class="req">*</i></span><input class="input" [class.invalid]="errors()['title']" [(ngModel)]="form['title']" placeholder="e.g. Resumption of Work after the Christmas and New Year Holidays" /></label>
+        <label class="field span-all"><span>Body <i class="req">*</i></span><textarea class="input" style="min-height:220px" [class.invalid]="errors()['body']" [(ngModel)]="form['body']"></textarea></label>
+      </div>
+      <ng-container footer><button class="btn" (click)="creating.set(false)">Cancel</button><button class="btn primary" [disabled]="saving()" (click)="save()">@if (saving()) {<span class="spin"></span>} Publish</button></ng-container>
+    </app-modal>
+  }
+</div>

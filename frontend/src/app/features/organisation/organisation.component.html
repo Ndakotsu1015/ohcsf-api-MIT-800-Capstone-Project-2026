@@ -1,0 +1,63 @@
+<div class="page">
+  <app-page-header title="MDAs & Structure" icon="landmark" subtitle="Federal Ministries, their departments, units and parastatals" />
+
+  <div class="summary">
+    <div class="sum reveal"><b>{{ ministries().length }}</b><span>Ministries & extra-ministerial offices</span></div>
+    <div class="sum reveal" style="--i:1"><b>{{ totals().agencies }}</b><span>Agencies & parastatals</span></div>
+    <div class="sum reveal" style="--i:2"><b>{{ totals().depts }}</b><span>Departments</span></div>
+    <div class="sum reveal" style="--i:3"><b>{{ totals().staff.toLocaleString() }}</b><span>Officers on record</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab" [class.active]="tab() === 'ministries'" (click)="tab.set('ministries')"><app-icon name="landmark" [size]="15" /> Ministries</button>
+    <button class="tab" [class.active]="tab() === 'agencies'" (click)="loadAgencies()"><app-icon name="building" [size]="15" /> Agencies & parastatals</button>
+  </div>
+
+  @if (tab() === 'ministries') {
+    <div class="filters">
+      <div class="input-icon" style="flex:1;max-width:360px"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search ministry or acronym" [ngModel]="q()" (ngModelChange)="q.set($event)" /></div>
+      <div class="row wrap" style="gap:6px"><button class="chip" [class.active]="!sector()" (click)="sector.set('')">All sectors</button>@for (s of sectors(); track s) {<button class="chip" [class.active]="sector() === s" (click)="sector.set(s)">{{ s }}</button>}</div>
+    </div>
+    <div class="mgrid">
+      @for (m of filtered(); track m.id; let i = $index) {
+        <button class="mcard card hover" (click)="show(m)" [style.--i]="i">
+          <div class="row"><span class="mico"><app-icon [name]="icon(m.sector)" [size]="20" /></span><span class="acr">{{ m.acronym }}</span></div>
+          <h4>{{ m.name }}</h4>
+          <span class="sector">{{ m.sector }}</span>
+          <div class="nums"><span><b>{{ m.employees_count }}</b> staff</span><span><b>{{ m.departments_count }}</b> depts</span><span><b>{{ m.agencies_count }}</b> agencies</span></div>
+          <div class="meter"><i [style.width.%]="(m.employees_count ?? 0) / maxStaff() * 100"></i></div>
+        </button>
+      } @empty { <div class="card" style="grid-column:1/-1"><app-empty icon="landmark" title="No ministries match" /></div> }
+    </div>
+  } @else {
+    <div class="card">
+      <div class="toolbar"><div class="search input-icon"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search agency or acronym" [(ngModel)]="aq" (ngModelChange)="agencySearch()" /></div></div>
+      @if (agencies()?.data?.length) {
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Agency</th><th>Acronym</th><th>Supervising ministry</th></tr></thead>
+          <tbody>@for (a of agencies()!.data; track a.id; let i = $index) {<tr [style.--i]="i"><td class="strong">{{ a.name }}</td><td><span class="badge plain" style="--c: var(--green-600)">{{ a.acronym || '—' }}</span></td><td>{{ a.ministry?.name }}</td></tr>}</tbody>
+        </table></div>
+        <app-paginator [page]="agencies()" (go)="loadAgencies($event)" />
+      } @else { <app-empty icon="building" title="No agencies found" /> }
+    </div>
+  }
+
+  @if (open(); as m) {
+    <app-modal [drawer]="true" [width]="560" [title]="m.name" [subtitle]="(m.acronym ? m.acronym + ' · ' : '') + (m.sector ?? '')" icon="landmark" (close)="open.set(null)">
+      <div class="info">
+        @if (m.permanent_secretary) {<div><app-icon name="user" [size]="15" /><span>Permanent Secretary</span><b>{{ m.permanent_secretary }}</b></div>}
+        @if (m.address) {<div><app-icon name="map" [size]="15" /><span>Address</span><b>{{ m.address }}</b></div>}
+        @if (m.website) {<div><app-icon name="globe" [size]="15" /><span>Website</span><b>{{ m.website }}</b></div>}
+      </div>
+      <a class="btn sm" [routerLink]="['/staff']" [queryParams]="{ ministry_id: m.id }" style="margin:14px 0"><app-icon name="users" [size]="14" /> View {{ m.employees_count }} officers</a>
+      <h4 class="h">Departments <span class="muted">({{ depts().length }})</span></h4>
+      <div class="dlist">
+        @for (d of depts(); track d.id; let i = $index) {
+          <div class="dept" [style.--i]="i"><span class="code">{{ d.code || '—' }}</span><div style="flex:1;min-width:0"><b class="truncate">{{ d.name }}</b><div class="tiny muted">{{ d.units_count }} units · {{ d.employees_count }} staff</div></div>@if (d.is_technical) {<span class="badge plain" style="--c: var(--blue)">Technical</span>}</div>
+        } @empty { <div class="skeleton" style="height:120px"></div> }
+      </div>
+      <h4 class="h">Agencies & parastatals <span class="muted">({{ mAgencies().length }})</span></h4>
+      <div class="alist">@for (a of mAgencies(); track a.id) {<span class="ag" [title]="a.name">{{ a.acronym || a.name }}</span>} @empty {<span class="muted small">None recorded.</span>}</div>
+    </app-modal>
+  }
+</div>

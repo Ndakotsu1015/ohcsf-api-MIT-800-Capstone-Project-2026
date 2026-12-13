@@ -2,40 +2,23 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Cadre extends Model
 {
-    use HasFactory;
+    use LogsActivity;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name',
-        'description',
-    ];
+    protected $guarded = ['id'];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'id' => 'integer',
-    ];
-
-    public function gradeLevels(): HasMany
+    public function designations(): HasMany
     {
-        return $this->hasMany(GradeLevel::class);
+        return $this->hasMany(Designation::class);
     }
 
-    public function deployments(): HasMany
+    public function employees(): HasMany
     {
-        return $this->hasMany(Deployment::class);
+        return $this->hasMany(Employee::class);
     }
 }

@@ -1,0 +1,79 @@
+<div class="login">
+  <section class="hero">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="pattern"></div>
+
+    <div class="hero-top">
+      <div class="crest"><span></span><span></span><span></span></div>
+      <div>
+        <div class="org">Office of the Head of the Civil Service of the Federation</div>
+        <div class="sub">Federal Republic of Nigeria</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      @for (f of faces; track f.seed) {
+        <div class="face-card" [style.left.%]="f.x" [style.top.%]="f.y" [style.animation-delay.s]="f.d">
+          <app-avatar [seed]="f.seed" [gender]="f.g" [size]="46" />
+          <div><b>{{ f.name }}</b><span>{{ f.role }}</span></div>
+        </div>
+      }
+      <div class="centre">
+        <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+        <div class="coat"><app-icon name="landmark" [size]="46" [stroke]="1.6" /></div>
+      </div>
+    </div>
+
+    <div class="hero-copy">
+      <div class="kicker">Digital Employee Deployment &amp; Redeployment Management System</div>
+      <h1>The right officer.<br /><em>The right post. Verified.</em></h1>
+      <p>Enroll officers with biometrics, issue QR-secured deployment letters, confirm reporting with a scan and track every request across Federal MDAs.</p>
+      <div class="facts">
+        <div><b>32</b><span>Ministries</span></div>
+        <div><b>260+</b><span>Agencies</span></div>
+        <div><b>QR</b><span>Verified letters</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <form class="form" (ngSubmit)="submit()">
+      <div class="mobile-brand"><div class="crest"><span></span><span></span><span></span></div><b>OHCSF DEMS</b></div>
+      <h2>Sign in</h2>
+      <p class="muted">Use your official <b>ohcsf.gov.ng</b> account.</p>
+
+      @if (expired) { <div class="alert info"><app-icon name="clock" [size]="16" />Your session expired. Please sign in again.</div> }
+      @if (error()) { <div class="alert"><app-icon name="alert" [size]="16" />{{ error() }}</div> }
+
+      <label class="field">
+        <span>Email address</span>
+        <div class="input-icon"><app-icon name="mail" [size]="16" />
+          <input class="input" type="email" name="email" [(ngModel)]="email" placeholder="firstname.lastname@ohcsf.gov.ng" autocomplete="username" required />
+        </div>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <div class="input-icon pw"><app-icon name="lock" [size]="16" />
+          <input class="input" [type]="show() ? 'text' : 'password'" name="password" [(ngModel)]="password" placeholder="••••••••" autocomplete="current-password" required />
+          <button type="button" class="eye" (click)="show.set(!show())" [attr.aria-label]="show() ? 'Hide password' : 'Show password'"><app-icon [name]="show() ? 'x' : 'eye'" [size]="16" /></button>
+        </div>
+      </label>
+
+      <button class="btn primary lg" type="submit" [disabled]="busy()">
+        @if (busy()) { <span class="spin"></span> Signing in… } @else { Sign in <app-icon name="arrow-right" [size]="16" /> }
+      </button>
+
+      <div class="divider"><span>Demo accounts · password <code>password</code></span></div>
+      <div class="demo">
+        @for (d of demo; track d.email; let i = $index) {
+          <button type="button" class="demo-btn" [class.on]="email === d.email" (click)="fill(d.email)" [style.--i]="i">
+            <app-icon [name]="d.icon" [size]="16" />
+            <span>{{ d.role }}</span>
+          </button>
+        }
+      </div>
+      <a class="verify-link" routerLink="/track"><app-icon name="qr" [size]="18" /><span><b>Verify a letter or track a request</b><small>No sign-in needed</small></span><app-icon name="arrow-right" [size]="15" /></a>
+      <p class="tiny muted foot">© {{ 2026 }} OHCSF · Demonstration data only. All names and records are fictitious.</p>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,65 @@
+<div class="page">
+  <app-page-header title="Performance Appraisal (APER)" icon="star" subtitle="Annual Performance Evaluation Report across six competency areas">
+    @if (auth.canManageStaff() || auth.canApprove()) { <button class="btn primary" (click)="openCreate()"><app-icon name="plus" [size]="16" /> New APER</button> }
+  </app-page-header>
+
+  <div class="top">
+    <div class="card reveal"><div class="card-head"><div><h3>Rating distribution · {{ f['year'] }}</h3><div class="sub">{{ all().length }} appraisals</div></div></div>
+      <div class="card-body">@if (ratingChart(); as c) {<app-chart [config]="c" [height]="230" />} @else {<p class="muted small">No appraisals for this year.</p>}</div></div>
+    <div class="card reveal" style="--i:1"><div class="card-head"><div><h3>Average by competency</h3><div class="sub">Scale of 1 – 5</div></div></div>
+      <div class="card-body dist">
+        @for (a of averages(); track a.key; let i = $index) {
+          <div><div class="row small"><span>{{ a.label }}</span><span class="spacer"></span><b>{{ a.avg.toFixed(2) }}</b></div>
+            <div class="score" style="width:100%;--c: var(--green-600)"><span class="bar" style="width:100%"><i [style.width.%]="a.avg / 5 * 100" [style.animation-delay.ms]="i * 90"></i></span></div></div>
+        }
+      </div></div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <select class="input" style="width:auto" [(ngModel)]="f['year']" (ngModelChange)="yearChanged()">@for (y of [year, year - 1, year - 2, year - 3]; track y) {<option [ngValue]="y">{{ y }}</option>}</select>
+      <div class="row wrap" style="gap:6px">@for (r of ['', 'Outstanding', 'Excellent', 'Very Good', 'Good', 'Fair', 'Poor']; track r) {<button class="chip" [class.active]="f['rating'] === r" (click)="f['rating'] = r; load(1)">{{ r || 'All ratings' }}</button>}</div>
+      <span class="spacer"></span>
+      <div class="search input-icon"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search officer" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div>
+    </div>
+    @if (loading() && !page()) { <app-skeleton-rows /> }
+    @else if (page()?.data?.length) {
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Officer</th><th>Year</th><th>Score</th><th>Rating</th><th>Appraiser</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (a of page()!.data; track a.id; let i = $index) {
+            <tr [style.--i]="i">
+              <td><a class="row" [routerLink]="['/staff', a.employee_id]" style="color:inherit;text-decoration:none"><app-avatar [seed]="a.employee_id" [gender]="a.employee?.gender ?? 'Male'" [photo]="a.employee?.photo_url" [size]="36" /><div><div class="strong">{{ a.employee?.full_name }}</div><div class="tiny muted">{{ a.employee?.file_no }}</div></div></a></td>
+              <td>{{ a.year }}</td>
+              <td><span class="score" [style.--c]="color(a.total_score)"><span class="bar"><i [style.width.%]="a.total_score"></i></span>{{ a.total_score }}%</span></td>
+              <td><app-status [value]="a.rating" /></td>
+              <td class="small">{{ a.appraiser ? a.appraiser.first_name + ' ' + a.appraiser.last_name : '—' }}</td>
+              <td><app-status [value]="a.status" /></td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+      <app-paginator [page]="page()" (go)="load($event)" />
+    } @else { <app-empty icon="star" title="No appraisals found" /> }
+  </div>
+
+  @if (creating()) {
+    <app-modal title="Annual Performance Evaluation Report" icon="star" [width]="680" (close)="creating.set(false)">
+      <div class="form-grid">
+        <div class="field span-2"><span>Officer being appraised <i class="req">*</i></span><app-employee-picker [(value)]="officer" />@if (errors()['employee_id']) {<small class="err">{{ errors()['employee_id'] }}</small>}</div>
+        <label class="field"><span>Year</span><input type="number" class="input" [(ngModel)]="form['year']" /></label>
+        <div class="field span-all"><span>Reporting officer (appraiser)</span><app-employee-picker [(value)]="appraiser" /></div>
+      </div>
+      <div style="margin-top:10px">
+        @for (c of criteria; track c.key) {
+          <div class="crit"><b>{{ c.label }}</b>
+            <div class="stars">@for (n of [1,2,3,4,5]; track n) {<button type="button" [class.on]="form[c.key] >= n" (click)="set(c.key, n)" [title]="levels[n]">{{ n }}</button>}</div>
+            <small>{{ c.hint }} · <b>{{ levels[form[c.key]] }}</b></small></div>
+        }
+      </div>
+      <div class="total"><b>{{ formTotal() }}%</b><div><app-status [value]="rating(formTotal())" /><div class="tiny muted" style="margin-top:4px">Computed overall score</div></div></div>
+      <label class="field" style="margin-top:14px"><span>Comments of reporting officer</span><textarea class="input" [(ngModel)]="form['comments']" placeholder="General assessment, training needs and recommendation for promotion"></textarea></label>
+      <ng-container footer><button class="btn" (click)="creating.set(false)">Cancel</button><button class="btn primary" [disabled]="saving() || !officer" (click)="save()">@if (saving()) {<span class="spin"></span>} Submit APER</button></ng-container>
+    </app-modal>
+  }
+</div>

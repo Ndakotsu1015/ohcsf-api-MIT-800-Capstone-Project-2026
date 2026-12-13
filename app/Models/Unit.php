@@ -2,36 +2,18 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Unit extends Model
 {
-    use HasFactory;
+    use LogsActivity;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array
-     */
-    protected $fillable = [
-        'name',
-        'division_id',
-    ];
+    protected $guarded = ['id'];
 
-    /**
-     * The attributes that should be cast to native types.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'id' => 'integer',
-        'division_id' => 'integer',
-    ];
-
-    public function division(): BelongsTo
+    public function department(): BelongsTo
     {
-        return $this->belongsTo(Division::class);
+        return $this->belongsTo(Department::class);
     }
 }

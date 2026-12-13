@@ -1,0 +1,187 @@
+[
+ {
+  "id": 1,
+  "name": "FCT",
+  "zone_id": 1
+ },
+ {
+  "id": 2,
+  "name": "Benue",
+  "zone_id": 1
+ },
+ {
+  "id": 3,
+  "name": "Kogi",
+  "zone_id": 1
+ },
+ {
+  "id": 4,
+  "name": "Nasarawa",
+  "zone_id": 1
+ },
+ {
+  "id": 5,
+  "name": "Niger",
+  "zone_id": 1
+ },
+ {
+  "id": 6,
+  "name": "Kwara",
+  "zone_id": 1
+ },
+ {
+  "id": 7,
+  "name": "Plateau",
+  "zone_id": 1
+ },
+ {
+  "id": 8,
+  "name": "Adamawa",
+  "zone_id": 2
+ },
+ {
+  "id": 9,
+  "name": "Bauchi",
+  "zone_id": 2
+ },
+ {
+  "id": 10,
+  "name": "Gombe",
+  "zone_id": 2
+ },
+ {
+  "id": 11,
+  "name": "Borno",
+  "zone_id": 2
+ },
+ {
+  "id": 12,
+  "name": "Taraba",
+  "zone_id": 2
+ },
+ {
+  "id": 13,
+  "name": "Yobe",
+  "zone_id": 2
+ },
+ {
+  "id": 14,
+  "name": "Jigawa",
+  "zone_id": 3
+ },
+ {
+  "id": 15,
+  "name": "Kaduna",
+  "zone_id": 3
+ },
+ {
+  "id": 16,
+  "name": "Kano",
+  "zone_id": 3
+ },
+ {
+  "id": 17,
+  "name": "Katsina",
+  "zone_id": 3
+ },
+ {
+  "id": 18,
+  "name": "Kebbi",
+  "zone_id": 3
+ },
+ {
+  "id": 19,
+  "name": "Sokoto",
+  "zone_id": 3
+ },
+ {
+  "id": 20,
+  "name": "Zamfara",
+  "zone_id": 3
+ },
+ {
+  "id": 21,
+  "name": "Abia",
+  "zone_id": 4
+ },
+ {
+  "id": 22,
+  "name": "Anambra",
+  "zone_id": 4
+ },
+ {
+  "id": 23,
+  "name": "Ebonyi",
+  "zone_id": 4
+ },
+ {
+  "id": 24,
+  "name": "Enugu",
+  "zone_id": 4
+ },
+ {
+  "id": 25,
+  "name": "Imo",
+  "zone_id": 4
+ },
+ {
+  "id": 26,
+  "name": "Akwa Ibom",
+  "zone_id": 5
+ },
+ {
+  "id": 27,
+  "name": "Bayelsa",
+  "zone_id": 5
+ },
+ {
+  "id": 28,
+  "name": "Cross River",
+  "zone_id": 5
+ },
+ {
+  "id": 29,
+  "name": "Delta",
+  "zone_id": 5
+ },
+ {
+  "id": 30,
+  "name": "Edo",
+  "zone_id": 5
+ },
+ {
+  "id": 31,
+  "name": "Rivers",
+  "zone_id": 5
+ },
+ {
+  "id": 32,
+  "name": "Ekiti",
+  "zone_id": 6
+ },
+ {
+  "id": 33,
+  "name": "Lagos",
+  "zone_id": 6
+ },
+ {
+  "id": 34,
+  "name": "Ogun",
+  "zone_id": 6
+ },
+ {
+  "id": 35,
+  "name": "Ondo",
+  "zone_id": 6
+ },
+ {
+  "id": 36,
+  "name": "Osun",
+  "zone_id": 6
+ },
+ {
+  "id": 37,
+  "name": "Oyo",
+  "zone_id": 6
+ }
+]

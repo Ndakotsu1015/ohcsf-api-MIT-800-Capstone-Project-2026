@@ -1,0 +1,192 @@
+<div class="page">
+  <app-page-header title="Biometrics" icon="fingerprint" subtitle="Capture face and fingerprints at enrollment, and confirm identity before deployment actions">
+    <div class="seg">
+      <button [class.on]="mode() === 'capture'" (click)="setMode('capture')"><app-icon name="fingerprint" [size]="15" /> Capture</button>
+      <button [class.on]="mode() === 'verify'" (click)="setMode('verify')"><app-icon name="shield" [size]="15" /> Verify identity</button>
+    </div>
+  </app-page-header>
+
+  <div class="stats">
+    <app-stat label="Biometric coverage" [value]="stats()?.coverage_pct" suffix="%" [decimals]="1" icon="fingerprint" />
+    <app-stat label="Officers captured" [value]="stats()?.biometrics" icon="users" color="var(--blue)" />
+    <app-stat label="Average print quality" [value]="stats()?.avg_quality" suffix="/100" icon="sparkles" color="var(--purple)" />
+    <app-stat label="Verifications today" [value]="stats()?.verifications_today" icon="shield" color="var(--teal)" />
+  </div>
+
+  <div class="layout">
+    <!-- Left: officer + device -->
+    <aside class="side">
+      <div class="card pad">
+        <div class="lbl">Officer</div>
+        @if (officer(); as o) {
+          <div class="who">
+            <div class="ph">@if (face()) { <img [src]="face()" alt="Captured face" /> } @else { <app-avatar [seed]="o.id" [gender]="o.gender" [photo]="o.biometric?.face_url ?? o.photo_url" [size]="72" /> }</div>
+            <div class="min0">
+              <b>{{ o.title }} {{ o.full_name }}</b>
+              <div class="small muted">{{ o.designation?.name }}</div>
+              <div class="tiny muted">IPPIS {{ o.ippis_no }} · {{ o.ministry?.acronym || o.ministry?.name }}</div>
+              <div style="margin-top:6px"><app-status [value]="o.enrollment_status ?? 'Pending'" /></div>
+            </div>
+          </div>
+          @if (o.biometric; as b) {
+            <div class="onfile"><app-icon name="check-circle" [size]="16" /> {{ b.fingers.length }} prints on file · quality {{ b.quality }} · {{ timeAgo(b.captured_at) }}</div>
+          }
+          <button class="btn sm ghost" style="margin-top:10px" (click)="clearOfficer()"><app-icon name="refresh" [size]="14" /> Change officer</button>
+        } @else {
+          <app-employee-picker [value]="picked()" (valueChange)="pick($event)" placeholder="Search officer by name, IPPIS or file no." />
+          @if (loadingOfficer()) { <div class="small muted" style="margin-top:10px"><span class="spin"></span> Loading record…</div> }
+          <p class="tiny muted" style="margin-top:10px">Tip: open Biometrics from the Enrollment list to pre-select an officer.</p>
+        }
+      </div>
+
+      <div class="card pad device">
+        <div class="row"><span class="led"></span><b class="small">Scanner ready</b><span class="spacer"></span><span class="tag">{{ device.simulated ? 'Simulated' : 'Connected' }}</span></div>
+        <div class="tiny muted" style="margin-top:6px">{{ device.deviceName() }}</div>
+        @if (device.simulated) {
+          <p class="tiny muted" style="margin-top:8px">Demo mode: fingerprint reads are simulated. Connect a SecuGen / DigitalPersona reader and plug its SDK into <code>BiometricDeviceService</code> to capture real prints.</p>
+        }
+      </div>
+    </aside>
+
+    <!-- Right: workflow -->
+    <section class="card main-card">
+      @if (mode() === 'capture') {
+        <ol class="stepper">
+          @for (s of steps; track s; let i = $index) {
+            <li [class.on]="step() === i + 1" [class.done]="step() > i + 1" (click)="go(i + 1)"><span>{{ step() > i + 1 ? '✓' : i + 1 }}</span>{{ s }}</li>
+          }
+        </ol>
+
+        @switch (step()) {
+          @case (1) {
+            <div class="empty-step">
+              <div class="orb"><app-icon name="fingerprint" [size]="44" /></div>
+              <h3>Select an officer to begin</h3>
+              <p class="muted">Search on the left. You will capture a live face photo and fingerprints, then submit them for verification by a Director.</p>
+            </div>
+          }
+          @case (2) {
+            <div class="step-head"><div><h3>Face capture</h3><p class="muted small">A clear, front-facing photo used on the ID card and for visual verification.</p></div>
+              <button class="btn" (click)="go(3)">{{ face() ? 'Next' : 'Skip' }} <app-icon name="arrow-right" [size]="15" /></button></div>
+            <div class="face-grid">
+              <app-face-capture (captured)="face.set($event); toast.success('Photo captured')" />
+              <div class="preview">
+                @if (face()) { <img [src]="face()" alt="Captured face" class="pop" /><button class="btn sm" (click)="face.set(null)"><app-icon name="trash" [size]="14" /> Retake</button> }
+                @else { <div class="ph-empty"><app-icon name="image" [size]="28" /><span>Preview appears here</span></div> }
+              </div>
+            </div>
+          }
+          @case (3) {
+            <div class="step-head"><div><h3>Fingerprints</h3><p class="muted small">Select a finger and place it on the scanner. Capture at least both thumbs; all ten is best.</p></div>
+              <div class="row wrap" style="gap:6px">
+                @if (auto()) { <button class="btn" (click)="auto.set(false)"><app-icon name="x" [size]="15" /> Stop</button> }
+                @else {
+                  <button class="btn" (click)="scanSequence(['R1', 'L1', 'R2', 'L2'])"><app-icon name="zap" [size]="15" /> Quick 4</button>
+                  <button class="btn" (click)="scanSequence(['R1', 'R2', 'R3', 'R4', 'R5', 'L1', 'L2', 'L3', 'L4', 'L5'])"><app-icon name="zap" [size]="15" /> All 10</button>
+                }
+                <button class="btn primary" [disabled]="count() < 2 || auto()" (click)="go(4)">Review <app-icon name="arrow-right" [size]="15" /></button>
+              </div>
+            </div>
+            <div class="hands">
+              <div class="hand">
+                <div class="fingers">@for (f of left; track f; let i = $index) {
+                  <button class="finger f{{ i }}" [class.sel]="active() === f" [class.got]="caps()[f]" (click)="selectFinger(f)" [title]="names[f]">
+                    @if (caps()[f]; as c) { <b>{{ c.quality }}</b> } @else { <i></i> }</button> }</div>
+                <div class="palm">Left hand</div>
+              </div>
+              <div class="sensor">
+                <app-fingerprint [state]="scan()" [size]="120" [quality]="caps()[active()]?.quality ?? null" />
+                <div class="sensor-name">{{ names[active()] }}</div>
+                <div class="sensor-msg">
+                  @switch (scan()) {
+                    @case ('scanning') { <span class="pulse">Reading… keep the finger still</span> }
+                    @case ('done') { <span class="ok">{{ qualityLabel(caps()[active()]?.quality ?? 0) }} quality · {{ caps()[active()]?.quality }}/100</span> }
+                    @case ('fail') { <span class="bad">Poor read. Clean the sensor and try again.</span> }
+                    @default { <span>Place finger on the scanner</span> }
+                  }
+                </div>
+                <div class="row" style="gap:6px;justify-content:center">
+                  <button class="btn primary sm" [disabled]="scan() === 'scanning' || auto()" (click)="scanFinger()"><app-icon name="fingerprint" [size]="15" /> {{ caps()[active()] ? 'Rescan' : 'Scan' }}</button>
+                  @if (caps()[active()]) { <button class="btn sm ghost" [disabled]="auto()" (click)="removeFinger(active())"><app-icon name="trash" [size]="14" /></button> }
+                </div>
+              </div>
+              <div class="hand right">
+                <div class="fingers">@for (f of right; track f; let i = $index) {
+                  <button class="finger f{{ i }}" [class.sel]="active() === f" [class.got]="caps()[f]" (click)="selectFinger(f)" [title]="names[f]">
+                    @if (caps()[f]; as c) { <b>{{ c.quality }}</b> } @else { <i></i> }</button> }</div>
+                <div class="palm">Right hand</div>
+              </div>
+            </div>
+            <div class="progress"><i [style.width.%]="count() * 10"></i></div>
+            <div class="tiny muted center">{{ count() }} of 10 fingers captured · average quality {{ avgQuality() }}</div>
+          }
+          @case (4) {
+            @if (done() && officer(); as o) {
+              <div class="success">
+                <div class="seal"><app-icon name="badge-check" [size]="46" /></div>
+                <h3>Enrollment captured</h3>
+                <p class="muted">{{ o.first_name }}'s biometrics are on file. A Director can now verify the enrollment. The QR ID card is ready to print.</p>
+                <app-id-card [employee]="o" />
+                <div class="row" style="justify-content:center;gap:8px;margin-top:14px">
+                  <a class="btn" routerLink="/enrollment"><app-icon name="arrow-left" [size]="15" /> Back to enrollment</a>
+                  <button class="btn primary" (click)="clearOfficer()"><app-icon name="user-plus" [size]="15" /> Next officer</button>
+                </div>
+              </div>
+            } @else {
+              <div class="step-head"><div><h3>Review &amp; submit</h3><p class="muted small">Confirm the captures before saving to the officer's record.</p></div></div>
+              <div class="review">
+                <div class="rv-face">@if (face()) { <img [src]="face()" alt="Face" /> } @else { <div class="ph-empty"><app-icon name="scan-face" [size]="26" /><span>No new photo</span></div> }</div>
+                <div>
+                  <div class="rv-grid">
+                    @for (f of [...right, ...left]; track f) {
+                      <div class="rv-f" [class.got]="caps()[f]"><span>{{ f }}</span><b>{{ caps()[f]?.quality ?? '—' }}</b><small>{{ names[f] }}</small></div>
+                    }
+                  </div>
+                  <div class="row" style="margin-top:14px;gap:10px">
+                    <div class="gauge" [style.--p]="avgQuality()"><b>{{ avgQuality() }}</b><small>avg</small></div>
+                    <div class="small">{{ count() }} fingerprints · {{ face() ? 'face photo' : 'no face photo' }}<br /><span class="muted">Device: {{ device.deviceName() }}</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="row" style="justify-content:flex-end;gap:8px;margin-top:18px">
+                <button class="btn" (click)="go(3)"><app-icon name="arrow-left" [size]="15" /> Back</button>
+                <button class="btn primary" [disabled]="saving()" (click)="submit()">@if (saving()) {<span class="spin"></span>} Save biometrics</button>
+              </div>
+            }
+          }
+        }
+      } @else {
+        <!-- Verification -->
+        @if (!officer()) {
+          <div class="empty-step"><div class="orb"><app-icon name="shield" [size]="42" /></div><h3>Select an officer to verify</h3>
+            <p class="muted">Match a live fingerprint against the officer's enrolled template, e.g. before logging their reporting for duty.</p></div>
+        } @else if (!officer()?.biometric) {
+          <div class="empty-step"><div class="orb warn"><app-icon name="alert" [size]="40" /></div><h3>No biometrics on file</h3>
+            <p class="muted">Capture this officer's fingerprints first.</p><button class="btn primary" (click)="setMode('capture')">Capture now</button></div>
+        } @else {
+          <div class="verify">
+            <div>
+              <h3>Choose a finger</h3>
+              <p class="muted small">Only enrolled fingers can match.</p>
+              <div class="vf">
+                @for (f of [...right, ...left]; track f) {
+                  <button [class.on]="vFinger() === f" [class.enr]="enrolledFingers().has(f)" [disabled]="vState() === 'scanning'" (click)="vFinger.set(f); vState.set('idle'); vMatched.set(null)">{{ f }}<small>{{ names[f] }}</small></button>
+                }
+              </div>
+            </div>
+            <div class="vscan">
+              <app-fingerprint [state]="vState()" [size]="150" />
+              <button class="btn primary" [disabled]="vState() === 'scanning'" (click)="verify()"><app-icon name="fingerprint" [size]="16" /> {{ vState() === 'scanning' ? 'Matching…' : 'Scan & match' }}</button>
+              @if (vMatched() !== null) {
+                <div class="result" [class.ok]="vMatched()">
+                  <app-icon [name]="vMatched() ? 'badge-check' : 'shield-x'" [size]="28" />
+                  <div><b>{{ vMatched() ? 'Identity confirmed' : 'No match' }}</b><div class="small">Match score {{ vScore() }}/100 · {{ names[vFinger()] }}</div></div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<div class="page">
+  <app-page-header title="Enrollment" icon="user-plus" subtitle="Capture officers' records and biometrics, verify them, and issue QR ID cards">
+    <button class="btn" [disabled]="exporting()" (click)="export()">@if (exporting()) {<span class="spin"></span>} @else {<app-icon name="download" [size]="16" />} Export register</button>
+    @if (auth.canManageStaff()) { <a class="btn primary" routerLink="/staff/new"><app-icon name="user-plus" [size]="16" /> Enroll officer</a> }
+  </app-page-header>
+
+  <div class="stats">
+    <app-stat label="Officers on the nominal roll" [value]="stats()?.total" icon="users" />
+    <app-stat label="Biometric coverage" [value]="stats()?.coverage_pct" suffix="%" [decimals]="1" icon="fingerprint" color="var(--blue)" [hint]="(stats()?.biometrics ?? 0) + ' officers captured'" />
+    <app-stat label="Awaiting verification" [value]="stats()?.enrolled" icon="clock" color="var(--gold-500)" hint="Biometrics captured, not yet signed off" />
+    <app-stat label="Average print quality" [value]="stats()?.avg_quality" suffix="/100" icon="sparkles" color="var(--purple)" [hint]="(stats()?.this_month ?? 0) + ' enrolled this month'" />
+  </div>
+
+  <div class="card list">
+    <div class="list-head">
+      <h3>Enrollment List</h3>
+      <div class="seg">
+        @for (t of tabs; track t.key) {
+          <button [class.on]="f['enrollment_status'] === t.key" (click)="tab(t.key)"><app-icon [name]="t.icon" [size]="15" />{{ t.label }}
+            @if (tabCount()[t.key] != null) { <b>{{ tabCount()[t.key] }}</b> }</button>
+        }
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search input-icon grow"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search by name, IPPIS no. or file no." [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div>
+      <select class="input" style="width:auto;max-width:280px" [(ngModel)]="f['ministry_id']" (ngModelChange)="load(1)">
+        <option value="">All MDAs</option>@for (m of l()?.ministries ?? []; track m.id) {<option [value]="m.id">{{ m.acronym || m.name }}</option>}
+      </select>
+    </div>
+
+    @if (loading() && !page()) { <app-skeleton-rows [count]="8" /> }
+    @else if (page()?.data?.length) {
+      <div class="table-wrap" [class.dim]="loading()">
+        <table class="table">
+          <thead><tr>
+            <th><button class="sort" (click)="sortBy('ippis_no')">IPPIS NO <i>{{ sortIcon('ippis_no') }}</i></button></th>
+            <th><button class="sort" (click)="sortBy('file_no')">Emp No <i>{{ sortIcon('file_no') }}</i></button></th>
+            <th><button class="sort" (click)="sortBy('ministry_id')">MDA's <i>{{ sortIcon('ministry_id') }}</i></button></th>
+            <th><button class="sort" (click)="sortBy('last_name')">Full Name <i>{{ sortIcon('last_name') }}</i></button></th>
+            <th>Biometrics</th>
+            <th>Status</th>
+            <th><button class="sort" (click)="sortBy('enrolled_at')">Enrolled <i>{{ sortIcon('enrolled_at') }}</i></button></th>
+            <th class="text-right">Actions</th>
+          </tr></thead>
+          <tbody>
+            @for (e of page()!.data; track e.id; let i = $index) {
+              <tr [style.--i]="i">
+                <td class="mono strong">IPPIS{{ e.ippis_no }}</td>
+                <td class="mono">{{ e.file_no }}</td>
+                <td><span class="mda" [title]="e.ministry?.name ?? ''">{{ e.ministry?.name }}</span></td>
+                <td><app-officer [e]="e" /></td>
+                <td>
+                  @if (e.biometric; as b) {
+                    <div class="bio" [title]="fingers(e) + ' fingers · quality ' + b.quality">
+                      <span class="fp"><app-icon name="fingerprint" [size]="16" /></span>
+                      <div><div class="small strong">{{ fingers(e) }}/10 fingers</div><div class="q"><i [style.width.%]="b.quality"></i></div></div>
+                    </div>
+                  } @else { <span class="nobio"><app-icon name="fingerprint" [size]="15" /> Not captured</span> }
+                </td>
+                <td><app-status [value]="e.enrollment_status ?? 'Pending'" /></td>
+                <td class="nowrap small">{{ date(e.enrolled_at ?? null) }}<div class="tiny muted">{{ timeAgo(e.enrolled_at ?? null) }}</div></td>
+                <td class="text-right nowrap">
+                  <div class="acts">
+                    @if (auth.canManageStaff()) { <a class="btn sm ghost icon" [routerLink]="['/biometrics']" [queryParams]="{ employee: e.id }" title="Capture biometrics"><app-icon name="fingerprint" [size]="16" /></a> }
+                    <button class="btn sm ghost icon" title="QR ID card" (click)="card.set(e)"><app-icon name="qr" [size]="16" /></button>
+                    @if (auth.canApprove() && e.enrollment_status === 'Enrolled') {
+                      <button class="btn sm primary" [disabled]="busyId() === e.id" (click)="verify(e)">@if (busyId() === e.id) {<span class="spin"></span>} Verify</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-paginator [page]="page()" (go)="load($event)" />
+    } @else { <app-empty icon="user-plus" title="No officers found" text="Try a different status, MDA or search term." /> }
+  </div>
+
+  @if (card(); as e) {
+    <app-modal title="Officer QR ID card" icon="qr" [subtitle]="e.title + ' ' + e.full_name + ' · IPPIS ' + e.ippis_no" [width]="480" (close)="card.set(null)">
+      <app-id-card [employee]="e" />
+      <p class="tiny muted center" style="margin-top:12px">The QR links to the public verification page. Anyone can scan it to confirm the officer's identity and current MDA, without seeing personal details.</p>
+    </app-modal>
+  }
+</div>

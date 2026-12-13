@@ -2,129 +2,46 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\LogsActivity;
+use App\Models\Concerns\Trackable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Deployment extends Model
 {
-    use HasFactory;
-    protected $fillable = [
-        'designation_id',
-        'unit_id',
-        'division_id',
-        'department_id',
-        'branch_id',
-        'agency_id',
-        'ministry_id',
-        'employee_id',
-        'expected_assumption_date',
-        'assumption_date',
-        'cadre_id',
-        'grade_level_id',
-        'qualification',
-        'certification',
-        'is_redeployed',
-        'request_type',
-        'reason',
-        'request_letter_file',
-        'status',
-    ];
+    use LogsActivity, Trackable;
+
+    public const TYPES = ['Deployment', 'Re-Deployment'];
+
+    public const CATEGORIES = ['General', 'Special', 'Compassionate', 'Secondment', 'Disciplinary'];
+
+    protected $guarded = ['id'];
 
     protected $casts = [
-        'cadre_id'=> 'integer',
-        'expected_assumption_date' => 'datetime',
-        'assumption_date' => 'datetime',
-        'qualification' => 'array',
-        'certification' => 'array',
-        'is_redeployed' => 'boolean',
+        'effective_date' => 'date:Y-m-d', 'reporting_deadline' => 'date:Y-m-d',
+        'decided_at' => 'datetime', 'letter_issued_at' => 'datetime', 'reported_at' => 'datetime',
     ];
-    public function designation(): BelongsTo
+
+    public function refCode(): string
     {
-        return $this->belongsTo(Designation::class);
+        return $this->type === 'Re-Deployment' ? 'RDP' : 'DEP';
     }
 
-    /**
-     * Get all of the redeployments for the Deployment
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function redeployments(): HasMany
-    {
-        return $this->hasMany(Redeployment::class);
-    }
+    public function employee(): BelongsTo { return $this->belongsTo(Employee::class); }
+    public function fromMinistry(): BelongsTo { return $this->belongsTo(Ministry::class, 'from_ministry_id'); }
+    public function fromDepartment(): BelongsTo { return $this->belongsTo(Department::class, 'from_department_id'); }
+    public function toMinistry(): BelongsTo { return $this->belongsTo(Ministry::class, 'to_ministry_id'); }
+    public function toDepartment(): BelongsTo { return $this->belongsTo(Department::class, 'to_department_id'); }
+    public function toUnit(): BelongsTo { return $this->belongsTo(Unit::class, 'to_unit_id'); }
+    public function toState(): BelongsTo { return $this->belongsTo(State::class, 'to_state_id'); }
+    public function request(): BelongsTo { return $this->belongsTo(RedeploymentRequest::class, 'request_id'); }
+    public function requester(): BelongsTo { return $this->belongsTo(User::class, 'requested_by'); }
+    public function approver(): BelongsTo { return $this->belongsTo(User::class, 'approved_by'); }
+    public function reportingLog(): HasOne { return $this->hasOne(ReportingLog::class)->latestOfMany(); }
 
-    public function unit(): BelongsTo
+    public function activityLabel(): string
     {
-        return $this->belongsTo(Unit::class);
-    }
-    public function division(): BelongsTo
-    {
-        return $this->belongsTo(Division::class);
-    }
-    public function department(): BelongsTo
-    {
-        return $this->belongsTo(Department::class);
-    }
-    public function branch(): BelongsTo
-    {
-        return $this->belongsTo(Branch::class);
-    }
-    public function agency(): BelongsTo
-    {
-        return $this->belongsTo(Agency::class);
-    }
-    public function ministry(): BelongsTo
-    {
-        return $this->belongsTo(Ministry::class);
-    }
-    public function cadre(): BelongsTo
-    {
-        return $this->belongsTo(Cadre::class);
-    }
-    public function gradeLevel(): BelongsTo
-    {
-        return $this->belongsTo(GradeLevel::class);
-    }
-
-    // app/Models/Deployment.php
-    public function proposedUnit()
-    {
-        return $this->belongsTo(Unit::class, 'proposed_unit_id');
-    }
-
-    /**
-     * Get the employee that owns the Deployment
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function employee(): BelongsTo
-    {
-        return $this->belongsTo(Employee::class);
-    }
-
-    public function approvedBy()
-    {
-        return $this->belongsTo(User::class, 'approved_by');
-    }
-
-    // app/Models/Deployment.php
-    public function getQualificationAttribute($value)
-    {
-        $cleanedString = json_decode($value);
-
-        $cleanedString = str_replace('\"', "'", $value);
-        $cleanedString = trim($cleanedString);
-        return json_decode($cleanedString);
-    }
-
-    public function getCertificationAttribute($value)
-    {
-        $cleanedString = json_decode($value);
-
-        $cleanedString = str_replace('\"', "'", $value);
-        $cleanedString = trim($cleanedString);
-        return json_decode($cleanedString);
+        return $this->ref_no ?? $this->type.' #'.$this->getKey();
     }
 }

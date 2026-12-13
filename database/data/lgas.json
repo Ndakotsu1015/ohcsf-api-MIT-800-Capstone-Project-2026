@@ -1,0 +1,3090 @@
+[
+{
+"name": "Aba North",
+"state_id": 21
+},
+{
+"name": "Aba South",
+"state_id": 21
+},
+{
+"name": "Arochukwu",
+"state_id": 21
+},
+{
+"name": "Bende",
+"state_id": 21
+},
+{
+"name": "Ikwuano",
+"state_id": 21
+},
+{
+"name": "Isiala Ngwa North",
+"state_id": 21
+},
+{
+"name": "Isiala Ngwa South",
+"state_id": 21
+},
+{
+"name": "Isuikwuato",
+"state_id": 21
+},
+{
+"name": "Obi Ngwa",
+"state_id": 21
+},
+{
+"name": "Ohafia",
+"state_id": 21
+},
+{
+"name": "Osisioma",
+"state_id": 21
+},
+{
+"name": "Ugwunagbo",
+"state_id": 21
+},
+{
+"name": "Ukwa East",
+"state_id": 21
+},
+{
+"name": "Ukwa West",
+"state_id": 21
+},
+{
+"name": "Umuahia North",
+"state_id": 21
+},
+{
+"name": "Umuahia South",
+"state_id": 21
+},
+{
+"name": "Umu Nneochi",
+"state_id": 21
+},
+{
+"name": "Demsa",
+"state_id": 8
+},
+{
+"name": "Fufure",
+"state_id": 8
+},
+{
+"name": "Ganye",
+"state_id": 8
+},
+{
+"name": "Gayuk",
+"state_id": 8
+},
+{
+"name": "Gombi",
+"state_id": 8
+},
+{
+"name": "Grie",
+"state_id": 8
+},
+{
+"name": "Hong",
+"state_id": 8
+},
+{
+"name": "Jada",
+"state_id": 8
+},
+{
+"name": "Larmurde",
+"state_id": 8
+},
+{
+"name": "Madagali",
+"state_id": 8
+},
+{
+"name": "Maiha",
+"state_id": 8
+},
+{
+"name": "Mayo Belwa",
+"state_id": 8
+},
+{
+"name": "Michika",
+"state_id": 8
+},
+{
+"name": "Mubi North",
+"state_id": 8
+},
+{
+"name": "Mubi South",
+"state_id": 8
+},
+{
+"name": "Numan",
+"state_id": 8
+},
+{
+"name": "Shelleng",
+"state_id": 8
+},
+{
+"name": "Song",
+"state_id": 8
+},
+{
+"name": "Toungo",
+"state_id": 8
+},
+{
+"name": "Yola North",
+"state_id": 8
+},
+{
+"name": "Yola South",
+"state_id": 8
+},
+{
+"name": "Abak",
+"state_id": 26
+},
+{
+"name": "Eastern Obolo",
+"state_id": 26
+},
+{
+"name": "Eket",
+"state_id": 26
+},
+{
+"name": "Esit Eket",
+"state_id": 26
+},
+{
+"name": "Essien Udim",
+"state_id": 26
+},
+{
+"name": "Etim Ekpo",
+"state_id": 26
+},
+{
+"name": "Etinan",
+"state_id": 26
+},
+{
+"name": "Ibeno",
+"state_id": 26
+},
+{
+"name": "Ibesikpo Asutan",
+"state_id": 26
+},
+{
+"name": "Ibiono-Ibom",
+"state_id": 26
+},
+{
+"name": "Ika",
+"state_id": 26
+},
+{
+"name": "Ikono",
+"state_id": 26
+},
+{
+"name": "Ikot Abasi",
+"state_id": 26
+},
+{
+"name": "Ikot Ekpene",
+"state_id": 26
+},
+{
+"name": "Ini",
+"state_id": 26
+},
+{
+"name": "Itu",
+"state_id": 26
+},
+{
+"name": "Mbo",
+"state_id": 26
+},
+{
+"name": "Mkpat-Enin",
+"state_id": 26
+},
+{
+"name": "Nsit-Atai",
+"state_id": 26
+},
+{
+"name": "Nsit-Ibom",
+"state_id": 26
+},
+{
+"name": "Nsit-Ubium",
+"state_id": 26
+},
+{
+"name": "Obot Akara",
+"state_id": 26
+},
+{
+"name": "Okobo",
+"state_id": 26
+},
+{
+"name": "Onna",
+"state_id": 26
+},
+{
+"name": "Oron",
+"state_id": 26
+},
+{
+"name": "Oruk Anam",
+"state_id": 26
+},
+{
+"name": "Udung-Uko",
+"state_id": 26
+},
+{
+"name": "Ukanafun",
+"state_id": 26
+},
+{
+"name": "Uruan",
+"state_id": 26
+},
+{
+"name": "Urue-Offong/Oruko",
+"state_id": 26
+},
+{
+"name": "Uyo",
+"state_id": 26
+},
+{
+"name": "Aguata",
+"state_id": 22
+},
+{
+"name": "Anambra East",
+"state_id": 22
+},
+{
+"name": "Anambra West",
+"state_id": 22
+},
+{
+"name": "Anaocha",
+"state_id": 22
+},
+{
+"name": "Awka North",
+"state_id": 22
+},
+{
+"name": "Awka South",
+"state_id": 22
+},
+{
+"name": "Ayamelum",
+"state_id": 22
+},
+{
+"name": "Dunukofia",
+"state_id": 22
+},
+{
+"name": "Ekwusigo",
+"state_id": 22
+},
+{
+"name": "Idemili North",
+"state_id": 22
+},
+{
+"name": "Idemili South",
+"state_id": 22
+},
+{
+"name": "Ihiala",
+"state_id": 22
+},
+{
+"name": "Njikoka",
+"state_id": 22
+},
+{
+"name": "Nnewi North",
+"state_id": 22
+},
+{
+"name": "Nnewi South",
+"state_id": 22
+},
+{
+"name": "Ogbaru",
+"state_id": 22
+},
+{
+"name": "Onitsha North",
+"state_id": 22
+},
+{
+"name": "Onitsha South",
+"state_id": 22
+},
+{
+"name": "Orumba North",
+"state_id": 22
+},
+{
+"name": "Orumba South",
+"state_id": 22
+},
+{
+"name": "Oyi",
+"state_id": 22
+},
+{
+"name": "Alkaleri",
+"state_id": 9
+},
+{
+"name": "Bauchi",
+"state_id": 9
+},
+{
+"name": "Bogoro",
+"state_id": 9
+},
+{
+"name": "Damban",
+"state_id": 9
+},
+{
+"name": "Darazo",
+"state_id": 9
+},
+{
+"name": "Dass",
+"state_id": 9
+},
+{
+"name": "Gamawa",
+"state_id": 9
+},
+{
+"name": "Ganjuwa",
+"state_id": 9
+},
+{
+"name": "Giade",
+"state_id": 9
+},
+{
+"name": "Itas/Gadau",
+"state_id": 9
+},
+{
+"name": "Jama'are",
+"state_id": 9
+},
+{
+"name": "Katagum",
+"state_id": 9
+},
+{
+"name": "Kirfi",
+"state_id": 9
+},
+{
+"name": "Misau",
+"state_id": 9
+},
+{
+"name": "Ningi",
+"state_id": 9
+},
+{
+"name": "Shira",
+"state_id": 9
+},
+{
+"name": "Tafawa Balewa",
+"state_id": 9
+},
+{
+"name": "Toro",
+"state_id": 9
+},
+{
+"name": "Warji",
+"state_id": 9
+},
+{
+"name": "Zaki",
+"state_id": 9
+},
+{
+"name": "Brass",
+"state_id": 27
+},
+{
+"name": "Ekeremor",
+"state_id": 27
+},
+{
+"name": "Kolokuma/Opokuma",
+"state_id": 27
+},
+{
+"name": "Nembe",
+"state_id": 27
+},
+{
+"name": "Ogbia",
+"state_id": 27
+},
+{
+"name": "Sagbama",
+"state_id": 27
+},
+{
+"name": "Southern Ijaw",
+"state_id": 27
+},
+{
+"name": "Yenagoa",
+"state_id": 27
+},
+{
+"name": "Agatu",
+"state_id": 2
+},
+{
+"name": "Apa",
+"state_id": 2
+},
+{
+"name": "Ado",
+"state_id": 2
+},
+{
+"name": "Buruku",
+"state_id": 2
+},
+{
+"name": "Gboko",
+"state_id": 2
+},
+{
+"name": "Guma",
+"state_id": 2
+},
+{
+"name": "Gwer East",
+"state_id": 2
+},
+{
+"name": "Gwer West",
+"state_id": 2
+},
+{
+"name": "Katsina-Ala",
+"state_id": 2
+},
+{
+"name": "Konshisha",
+"state_id": 2
+},
+{
+"name": "Kwande",
+"state_id": 2
+},
+{
+"name": "Logo",
+"state_id": 2
+},
+{
+"name": "Makurdi",
+"state_id": 2
+},
+{
+"name": "Obi",
+"state_id": 2
+},
+{
+"name": "Ogbadibo",
+"state_id": 2
+},
+{
+"name": "Ohimini",
+"state_id": 2
+},
+{
+"name": "Oju",
+"state_id": 2
+},
+{
+"name": "Okpokwu",
+"state_id": 2
+},
+{
+"name": "Oturkpo",
+"state_id": 2
+},
+{
+"name": "Tarka",
+"state_id": 2
+},
+{
+"name": "Ukum",
+"state_id": 2
+},
+{
+"name": "Ushongo",
+"state_id": 2
+},
+{
+"name": "Vandeikya",
+"state_id": 2
+},
+{
+"name": "Abadam",
+"state_id": 11
+},
+{
+"name": "Askira/Uba",
+"state_id": 11
+},
+{
+"name": "Bama",
+"state_id": 11
+},
+{
+"name": "Bayo",
+"state_id": 11
+},
+{
+"name": "Biu",
+"state_id": 11
+},
+{
+"name": "Chibok",
+"state_id": 11
+},
+{
+"name": "Damboa",
+"state_id": 11
+},
+{
+"name": "Dikwa",
+"state_id": 11
+},
+{
+"name": "Gubio",
+"state_id": 11
+},
+{
+"name": "Guzamala",
+"state_id": 11
+},
+{
+"name": "Gwoza",
+"state_id": 11
+},
+{
+"name": "Hawul",
+"state_id": 11
+},
+{
+"name": "Jere",
+"state_id": 11
+},
+{
+"name": "Kaga",
+"state_id": 11
+},
+{
+"name": "Kala/Balge",
+"state_id": 11
+},
+{
+"name": "Konduga",
+"state_id": 11
+},
+{
+"name": "Kukawa",
+"state_id": 11
+},
+{
+"name": "Kwaya Kusar",
+"state_id": 11
+},
+{
+"name": "Mafa",
+"state_id": 11
+},
+{
+"name": "Magumeri",
+"state_id": 11
+},
+{
+"name": "Maiduguri",
+"state_id": 11
+},
+{
+"name": "Marte",
+"state_id": 11
+},
+{
+"name": "Mobbar",
+"state_id": 11
+},
+{
+"name": "Monguno",
+"state_id": 11
+},
+{
+"name": "Ngala",
+"state_id": 11
+},
+{
+"name": "Nganzai",
+"state_id": 11
+},
+{
+"name": "Shani",
+"state_id": 11
+},
+{
+"name": "Abi",
+"state_id": 28
+},
+{
+"name": "Akamkpa",
+"state_id": 28
+},
+{
+"name": "Akpabuyo",
+"state_id": 28
+},
+{
+"name": "Bakassi",
+"state_id": 28
+},
+{
+"name": "Bekwarra",
+"state_id": 28
+},
+{
+"name": "Biase",
+"state_id": 28
+},
+{
+"name": "Boki",
+"state_id": 28
+},
+{
+"name": "Calabar Municipal",
+"state_id": 28
+},
+{
+"name": "Calabar South",
+"state_id": 28
+},
+{
+"name": "Etung",
+"state_id": 28
+},
+{
+"name": "Ikom",
+"state_id": 28
+},
+{
+"name": "Obanliku",
+"state_id": 28
+},
+{
+"name": "Obubra",
+"state_id": 28
+},
+{
+"name": "Obudu",
+"state_id": 28
+},
+{
+"name": "Odukpani",
+"state_id": 28
+},
+{
+"name": "Ogoja",
+"state_id": 28
+},
+{
+"name": "Yakuur",
+"state_id": 28
+},
+{
+"name": "Yala",
+"state_id": 28
+},
+{
+"name": "Aniocha North",
+"state_id": 29
+},
+{
+"name": "Aniocha South",
+"state_id": 29
+},
+{
+"name": "Bomadi",
+"state_id": 29
+},
+{
+"name": "Burutu",
+"state_id": 29
+},
+{
+"name": "Ethiope East",
+"state_id": 29
+},
+{
+"name": "Ethiope West",
+"state_id": 29
+},
+{
+"name": "Ika North East",
+"state_id": 29
+},
+{
+"name": "Ika South",
+"state_id": 29
+},
+{
+"name": "Isoko North",
+"state_id": 29
+},
+{
+"name": "Isoko South",
+"state_id": 29
+},
+{
+"name": "Ndokwa East",
+"state_id": 29
+},
+{
+"name": "Ndokwa West",
+"state_id": 29
+},
+{
+"name": "Okpe",
+"state_id": 29
+},
+{
+"name": "Oshimili North",
+"state_id": 29
+},
+{
+"name": "Oshimili South",
+"state_id": 29
+},
+{
+"name": "Patani",
+"state_id": 29
+},
+{
+"name": "Sapele",
+"state_id": 29
+},
+{
+"name": "Udu",
+"state_id": 29
+},
+{
+"name": "Ughelli North",
+"state_id": 29
+},
+{
+"name": "Ughelli South",
+"state_id": 29
+},
+{
+"name": "Ukwuani",
+"state_id": 29
+},
+{
+"name": "Uvwie",
+"state_id": 29
+},
+{
+"name": "Warri North",
+"state_id": 29
+},
+{
+"name": "Warri South",
+"state_id": 29
+},
+{
+"name": "Warri South West",
+"state_id": 29
+},
+{
+"name": "Abakaliki",
+"state_id": 23
+},
+{
+"name": "Afikpo North",
+"state_id": 23
+},
+{
+"name": "Afikpo South",
+"state_id": 23
+},
+{
+"name": "Ebonyi",
+"state_id": 23
+},
+{
+"name": "Ezza North",
+"state_id": 23
+},
+{
+"name": "Ezza South",
+"state_id": 23
+},
+{
+"name": "Ikwo",
+"state_id": 23
+},
+{
+"name": "Ishielu",
+"state_id": 23
+},
+{
+"name": "Ivo",
+"state_id": 23
+},
+{
+"name": "Izzi",
+"state_id": 23
+},
+{
+"name": "Ohaozara",
+"state_id": 23
+},
+{
+"name": "Ohaukwu",
+"state_id": 23
+},
+{
+"name": "Onicha",
+"state_id": 23
+},
+{
+"name": "Akoko-Edo",
+"state_id": 30
+},
+{
+"name": "Egor",
+"state_id": 30
+},
+{
+"name": "Esan Central",
+"state_id": 30
+},
+{
+"name": "Esan North-East",
+"state_id": 30
+},
+{
+"name": "Esan South-East",
+"state_id": 30
+},
+{
+"name": "Esan West",
+"state_id": 30
+},
+{
+"name": "Etsako Central",
+"state_id": 30
+},
+{
+"name": "Etsako East",
+"state_id": 30
+},
+{
+"name": "Etsako West",
+"state_id": 30
+},
+{
+"name": "Igueben",
+"state_id": 30
+},
+{
+"name": "Ikpoba Okha",
+"state_id": 30
+},
+{
+"name": "Orhionmwon",
+"state_id": 30
+},
+{
+"name": "Oredo",
+"state_id": 30
+},
+{
+"name": "Ovia North-East",
+"state_id": 30
+},
+{
+"name": "Ovia South-West",
+"state_id": 30
+},
+{
+"name": "Owan East",
+"state_id": 30
+},
+{
+"name": "Owan West",
+"state_id": 30
+},
+{
+"name": "Uhunmwonde",
+"state_id": 30
+},
+{
+"name": "Ado Ekiti",
+"state_id": 32
+},
+{
+"name": "Efon",
+"state_id": 32
+},
+{
+"name": "Ekiti East",
+"state_id": 32
+},
+{
+"name": "Ekiti South-West",
+"state_id": 32
+},
+{
+"name": "Ekiti West",
+"state_id": 32
+},
+{
+"name": "Emure",
+"state_id": 32
+},
+{
+"name": "Gbonyin",
+"state_id": 32
+},
+{
+"name": "Ido Osi",
+"state_id": 32
+},
+{
+"name": "Ijero",
+"state_id": 32
+},
+{
+"name": "Ikere",
+"state_id": 32
+},
+{
+"name": "Ikole",
+"state_id": 32
+},
+{
+"name": "Ilejemeje",
+"state_id": 32
+},
+{
+"name": "Irepodun/Ifelodun",
+"state_id": 32
+},
+{
+"name": "Ise/Orun",
+"state_id": 32
+},
+{
+"name": "Moba",
+"state_id": 32
+},
+{
+"name": "Oye",
+"state_id": 32
+},
+{
+"name": "Aninri",
+"state_id": 24
+},
+{
+"name": "Awgu",
+"state_id": 24
+},
+{
+"name": "Enugu East",
+"state_id": 24
+},
+{
+"name": "Enugu North",
+"state_id": 24
+},
+{
+"name": "Enugu South",
+"state_id": 24
+},
+{
+"name": "Ezeagu",
+"state_id": 24
+},
+{
+"name": "Igbo Etiti",
+"state_id": 24
+},
+{
+"name": "Igbo Eze North",
+"state_id": 24
+},
+{
+"name": "Igbo Eze South",
+"state_id": 24
+},
+{
+"name": "Isi Uzo",
+"state_id": 24
+},
+{
+"name": "Nkanu East",
+"state_id": 24
+},
+{
+"name": "Nkanu West",
+"state_id": 24
+},
+{
+"name": "Nsukka",
+"state_id": 24
+},
+{
+"name": "Oji River",
+"state_id": 24
+},
+{
+"name": "Udenu",
+"state_id": 24
+},
+{
+"name": "Udi",
+"state_id": 24
+},
+{
+"name": "Uzo Uwani",
+"state_id": 24
+},
+{
+"name": "Akko",
+"state_id": 10
+},
+{
+"name": "Balanga",
+"state_id": 10
+},
+{
+"name": "Billiri",
+"state_id": 10
+},
+{
+"name": "Dukku",
+"state_id": 10
+},
+{
+"name": "Funakaye",
+"state_id": 10
+},
+{
+"name": "Gombe",
+"state_id": 10
+},
+{
+"name": "Kaltungo",
+"state_id": 10
+},
+{
+"name": "Kwami",
+"state_id": 10
+},
+{
+"name": "Nafada",
+"state_id": 10
+},
+{
+"name": "Shongom",
+"state_id": 10
+},
+{
+"name": "Yamaltu/Deba",
+"state_id": 10
+},
+{
+"name": "Aboh Mbaise",
+"state_id": 25
+},
+{
+"name": "Ahiazu Mbaise",
+"state_id": 25
+},
+{
+"name": "Ehime Mbano",
+"state_id": 25
+},
+{
+"name": "Ezinihitte",
+"state_id": 25
+},
+{
+"name": "Ideato North",
+"state_id": 25
+},
+{
+"name": "Ideato South",
+"state_id": 25
+},
+{
+"name": "Ihitte/Uboma",
+"state_id": 25
+},
+{
+"name": "Ikeduru",
+"state_id": 25
+},
+{
+"name": "Isiala Mbano",
+"state_id": 25
+},
+{
+"name": "Isu",
+"state_id": 25
+},
+{
+"name": "Mbaitoli",
+"state_id": 25
+},
+{
+"name": "Ngor Okpala",
+"state_id": 25
+},
+{
+"name": "Njaba",
+"state_id": 25
+},
+{
+"name": "Nkwerre",
+"state_id": 25
+},
+{
+"name": "Nwangele",
+"state_id": 25
+},
+{
+"name": "Obowo",
+"state_id": 25
+},
+{
+"name": "Oguta",
+"state_id": 25
+},
+{
+"name": "Ohaji/Egbema",
+"state_id": 25
+},
+{
+"name": "Okigwe",
+"state_id": 25
+},
+{
+"name": "Orlu",
+"state_id": 25
+},
+{
+"name": "Orsu",
+"state_id": 25
+},
+{
+"name": "Oru East",
+"state_id": 25
+},
+{
+"name": "Oru West",
+"state_id": 25
+},
+{
+"name": "Owerri Municipal",
+"state_id": 25
+},
+{
+"name": "Owerri North",
+"state_id": 25
+},
+{
+"name": "Owerri West",
+"state_id": 25
+},
+{
+"name": "Unuimo",
+"state_id": 25
+},
+{
+"name": "Auyo",
+"state_id": 14
+},
+{
+"name": "Babura",
+"state_id": 14
+},
+{
+"name": "Biriniwa",
+"state_id": 14
+},
+{
+"name": "Birnin Kudu",
+"state_id": 14
+},
+{
+"name": "Buji",
+"state_id": 14
+},
+{
+"name": "Dutse",
+"state_id": 14
+},
+{
+"name": "Gagarawa",
+"state_id": 14
+},
+{
+"name": "Garki",
+"state_id": 14
+},
+{
+"name": "Gumel",
+"state_id": 14
+},
+{
+"name": "Guri",
+"state_id": 14
+},
+{
+"name": "Gwaram",
+"state_id": 14
+},
+{
+"name": "Gwiwa",
+"state_id": 14
+},
+{
+"name": "Hadejia",
+"state_id": 14
+},
+{
+"name": "Jahun",
+"state_id": 14
+},
+{
+"name": "Kafin Hausa",
+"state_id": 14
+},
+{
+"name": "Kazaure",
+"state_id": 14
+},
+{
+"name": "Kiri Kasama",
+"state_id": 14
+},
+{
+"name": "Kiyawa",
+"state_id": 14
+},
+{
+"name": "Kaugama",
+"state_id": 14
+},
+{
+"name": "Maigatari",
+"state_id": 14
+},
+{
+"name": "Malam Madori",
+"state_id": 14
+},
+{
+"name": "Miga",
+"state_id": 14
+},
+{
+"name": "Ringim",
+"state_id": 14
+},
+{
+"name": "Roni",
+"state_id": 14
+},
+{
+"name": "Sule Tankarkar",
+"state_id": 14
+},
+{
+"name": "Taura",
+"state_id": 14
+},
+{
+"name": "Yankwashi",
+"state_id": 14
+},
+{
+"name": "Birnin Gwari",
+"state_id": 15
+},
+{
+"name": "Chikun",
+"state_id": 15
+},
+{
+"name": "Giwa",
+"state_id": 15
+},
+{
+"name": "Igabi",
+"state_id": 15
+},
+{
+"name": "Ikara",
+"state_id": 15
+},
+{
+"name": "Jaba",
+"state_id": 15
+},
+{
+"name": "Jema'a",
+"state_id": 15
+},
+{
+"name": "Kachia",
+"state_id": 15
+},
+{
+"name": "Kaduna North",
+"state_id": 15
+},
+{
+"name": "Kaduna South",
+"state_id": 15
+},
+{
+"name": "Kagarko",
+"state_id": 15
+},
+{
+"name": "Kajuru",
+"state_id": 15
+},
+{
+"name": "Kaura",
+"state_id": 15
+},
+{
+"name": "Kauru",
+"state_id": 15
+},
+{
+"name": "Kubau",
+"state_id": 15
+},
+{
+"name": "Kudan",
+"state_id": 15
+},
+{
+"name": "Lere",
+"state_id": 15
+},
+{
+"name": "Makarfi",
+"state_id": 15
+},
+{
+"name": "Sabon Gari",
+"state_id": 15
+},
+{
+"name": "Sanga",
+"state_id": 15
+},
+{
+"name": "Soba",
+"state_id": 15
+},
+{
+"name": "Zangon Kataf",
+"state_id": 15
+},
+{
+"name": "Zaria",
+"state_id": 15
+},
+{
+"name": "Ajingi",
+"state_id": 16
+},
+{
+"name": "Albasu",
+"state_id": 16
+},
+{
+"name": "Bagwai",
+"state_id": 16
+},
+{
+"name": "Bebeji",
+"state_id": 16
+},
+{
+"name": "Bichi",
+"state_id": 16
+},
+{
+"name": "Bunkure",
+"state_id": 16
+},
+{
+"name": "Dala",
+"state_id": 16
+},
+{
+"name": "Dambatta",
+"state_id": 16
+},
+{
+"name": "Dawakin Kudu",
+"state_id": 16
+},
+{
+"name": "Dawakin Tofa",
+"state_id": 16
+},
+{
+"name": "Doguwa",
+"state_id": 16
+},
+{
+"name": "Fagge",
+"state_id": 16
+},
+{
+"name": "Gabasawa",
+"state_id": 16
+},
+{
+"name": "Garko",
+"state_id": 16
+},
+{
+"name": "Garun Mallam",
+"state_id": 16
+},
+{
+"name": "Gaya",
+"state_id": 16
+},
+{
+"name": "Gezawa",
+"state_id": 16
+},
+{
+"name": "Gwale",
+"state_id": 16
+},
+{
+"name": "Gwarzo",
+"state_id": 16
+},
+{
+"name": "Kabo",
+"state_id": 16
+},
+{
+"name": "Kano Municipal",
+"state_id": 16
+},
+{
+"name": "Karaye",
+"state_id": 16
+},
+{
+"name": "Kibiya",
+"state_id": 16
+},
+{
+"name": "Kiru",
+"state_id": 16
+},
+{
+"name": "Kumbotso",
+"state_id": 16
+},
+{
+"name": "Kunchi",
+"state_id": 16
+},
+{
+"name": "Kura",
+"state_id": 16
+},
+{
+"name": "Madobi",
+"state_id": 16
+},
+{
+"name": "Makoda",
+"state_id": 16
+},
+{
+"name": "Minjibir",
+"state_id": 16
+},
+{
+"name": "Nasarawa",
+"state_id": 16
+},
+{
+"name": "Rano",
+"state_id": 16
+},
+{
+"name": "Rimin Gado",
+"state_id": 16
+},
+{
+"name": "Rogo",
+"state_id": 16
+},
+{
+"name": "Shanono",
+"state_id": 16
+},
+{
+"name": "Sumaila",
+"state_id": 16
+},
+{
+"name": "Takai",
+"state_id": 16
+},
+{
+"name": "Tarauni",
+"state_id": 16
+},
+{
+"name": "Tofa",
+"state_id": 16
+},
+{
+"name": "Tsanyawa",
+"state_id": 16
+},
+{
+"name": "Tudun Wada",
+"state_id": 16
+},
+{
+"name": "Ungogo",
+"state_id": 16
+},
+{
+"name": "Warawa",
+"state_id": 16
+},
+{
+"name": "Wudil",
+"state_id": 16
+},
+{
+"name": "Bakori",
+"state_id": 17
+},
+{
+"name": "Batagarawa",
+"state_id": 17
+},
+{
+"name": "Batsari",
+"state_id": 17
+},
+{
+"name": "Baure",
+"state_id": 17
+},
+{
+"name": "Bindawa",
+"state_id": 17
+},
+{
+"name": "Charanchi",
+"state_id": 17
+},
+{
+"name": "Dandume",
+"state_id": 17
+},
+{
+"name": "Danja",
+"state_id": 17
+},
+{
+"name": "Dan Musa",
+"state_id": 17
+},
+{
+"name": "Daura",
+"state_id": 17
+},
+{
+"name": "Dutsi",
+"state_id": 17
+},
+{
+"name": "Dutsin Ma",
+"state_id": 17
+},
+{
+"name": "Faskari",
+"state_id": 17
+},
+{
+"name": "Funtua",
+"state_id": 17
+},
+{
+"name": "Ingawa",
+"state_id": 17
+},
+{
+"name": "Jibia",
+"state_id": 17
+},
+{
+"name": "Kafur",
+"state_id": 17
+},
+{
+"name": "Kaita",
+"state_id": 17
+},
+{
+"name": "Kankara",
+"state_id": 17
+},
+{
+"name": "Kankia",
+"state_id": 17
+},
+{
+"name": "Katsina",
+"state_id": 17
+},
+{
+"name": "Kurfi",
+"state_id": 17
+},
+{
+"name": "Kusada",
+"state_id": 17
+},
+{
+"name": "Mai'Adua",
+"state_id": 17
+},
+{
+"name": "Malumfashi",
+"state_id": 17
+},
+{
+"name": "Mani",
+"state_id": 17
+},
+{
+"name": "Mashi",
+"state_id": 17
+},
+{
+"name": "Matazu",
+"state_id": 17
+},
+{
+"name": "Musawa",
+"state_id": 17
+},
+{
+"name": "Rimi",
+"state_id": 17
+},
+{
+"name": "Sabuwa",
+"state_id": 17
+},
+{
+"name": "Safana",
+"state_id": 17
+},
+{
+"name": "Sandamu",
+"state_id": 17
+},
+{
+"name": "Zango",
+"state_id": 17
+},
+{
+"name": "Aleiro",
+"state_id": 18
+},
+{
+"name": "Arewa Dandi",
+"state_id": 18
+},
+{
+"name": "Argungu",
+"state_id": 18
+},
+{
+"name": "Augie",
+"state_id": 18
+},
+{
+"name": "Bagudo",
+"state_id": 18
+},
+{
+"name": "Birnin Kebbi",
+"state_id": 18
+},
+{
+"name": "Bunza",
+"state_id": 18
+},
+{
+"name": "Dandi",
+"state_id": 18
+},
+{
+"name": "Fakai",
+"state_id": 18
+},
+{
+"name": "Gwandu",
+"state_id": 18
+},
+{
+"name": "Jega",
+"state_id": 18
+},
+{
+"name": "Kalgo",
+"state_id": 18
+},
+{
+"name": "Koko/Besse",
+"state_id": 18
+},
+{
+"name": "Maiyama",
+"state_id": 18
+},
+{
+"name": "Ngaski",
+"state_id": 18
+},
+{
+"name": "Sakaba",
+"state_id": 18
+},
+{
+"name": "Shanga",
+"state_id": 18
+},
+{
+"name": "Suru",
+"state_id": 18
+},
+{
+"name": "Wasagu/Danko",
+"state_id": 18
+},
+{
+"name": "Yauri",
+"state_id": 18
+},
+{
+"name": "Zuru",
+"state_id": 18
+},
+{
+"name": "Adavi",
+"state_id": 3
+},
+{
+"name": "Ajaokuta",
+"state_id": 3
+},
+{
+"name": "Ankpa",
+"state_id": 3
+},
+{
+"name": "Bassa",
+"state_id": 3
+},
+{
+"name": "Dekina",
+"state_id": 3
+},
+{
+"name": "Ibaji",
+"state_id": 3
+},
+{
+"name": "Idah",
+"state_id": 3
+},
+{
+"name": "Igalamela Odolu",
+"state_id": 3
+},
+{
+"name": "Ijumu",
+"state_id": 3
+},
+{
+"name": "Kabba/Bunu",
+"state_id": 3
+},
+{
+"name": "Kogi",
+"state_id": 3
+},
+{
+"name": "Lokoja",
+"state_id": 3
+},
+{
+"name": "Mopa Muro",
+"state_id": 3
+},
+{
+"name": "Ofu",
+"state_id": 3
+},
+{
+"name": "Ogori/Magongo",
+"state_id": 3
+},
+{
+"name": "Okehi",
+"state_id": 3
+},
+{
+"name": "Okene",
+"state_id": 3
+},
+{
+"name": "Olamaboro",
+"state_id": 3
+},
+{
+"name": "Omala",
+"state_id": 3
+},
+{
+"name": "Yagba East",
+"state_id": 3
+},
+{
+"name": "Yagba West",
+"state_id": 3
+},
+{
+"name": "Asa",
+"state_id": 3
+},
+{
+"name": "Baruten",
+"state_id": 3
+},
+{
+"name": "Edu",
+"state_id": 6
+},
+{
+"name": "Ekiti",
+"state_id": 6
+},
+{
+"name": "Ifelodun",
+"state_id": 6
+},
+{
+"name": "Ilorin East",
+"state_id": 6
+},
+{
+"name": "Ilorin South",
+"state_id": 6
+},
+{
+"name": "Ilorin West",
+"state_id": 6
+},
+{
+"name": "Irepodun",
+"state_id": 6
+},
+{
+"name": "Isin",
+"state_id": 6
+},
+{
+"name": "Kaiama",
+"state_id": 6
+},
+{
+"name": "Moro",
+"state_id": 6
+},
+{
+"name": "Offa",
+"state_id": 6
+},
+{
+"name": "Oke Ero",
+"state_id": 6
+},
+{
+"name": "Oyun",
+"state_id": 6
+},
+{
+"name": "Pategi",
+"state_id": 6
+},
+{
+"name": "Agege",
+"state_id": 33
+},
+{
+"name": "Ajeromi-Ifelodun",
+"state_id": 33
+},
+{
+"name": "Alimosho",
+"state_id": 33
+},
+{
+"name": "Amuwo-Odofin",
+"state_id": 33
+},
+{
+"name": "Apapa",
+"state_id": 33
+},
+{
+"name": "Badagry",
+"state_id": 33
+},
+{
+"name": "Epe",
+"state_id": 33
+},
+{
+"name": "Eti Osa",
+"state_id": 33
+},
+{
+"name": "Ibeju-Lekki",
+"state_id": 33
+},
+{
+"name": "Ifako-Ijaiye",
+"state_id": 33
+},
+{
+"name": "Ikeja",
+"state_id": 33
+},
+{
+"name": "Ikorodu",
+"state_id": 33
+},
+{
+"name": "Kosofe",
+"state_id": 33
+},
+{
+"name": "Lagos Island",
+"state_id": 33
+},
+{
+"name": "Lagos Mainland",
+"state_id": 33
+},
+{
+"name": "Mushin",
+"state_id": 33
+},
+{
+"name": "Ojo",
+"state_id": 33
+},
+{
+"name": "Oshodi-Isolo",
+"state_id": 33
+},
+{
+"name": "Shomolu",
+"state_id": 33
+},
+{
+"name": "Akwanga",
+"state_id": 4
+},
+{
+"name": "Awe",
+"state_id": 4
+},
+{
+"name": "Doma",
+"state_id": 4
+},
+{
+"name": "Karu",
+"state_id": 4
+},
+{
+"name": "Keana",
+"state_id": 4
+},
+{
+"name": "Keffi",
+"state_id": 4
+},
+{
+"name": "Kokona",
+"state_id": 4
+},
+{
+"name": "Lafia",
+"state_id": 4
+},
+{
+"name": "Nasarawaa",
+"state_id": 4
+},
+{
+"name": "Nasarawa Egon",
+"state_id": 4
+},
+{
+"name": "Obii",
+"state_id": 4
+},
+{
+"name": "Toto",
+"state_id": 4
+},
+{
+"name": "Wamba",
+"state_id": 4
+},
+{
+"name": "Agaie",
+"state_id": 5
+},
+{
+"name": "Agwara",
+"state_id": 5
+},
+{
+"name": "Bida",
+"state_id": 5
+},
+{
+"name": "Borgu",
+"state_id": 5
+},
+{
+"name": "Bosso",
+"state_id": 5
+},
+{
+"name": "Chanchaga",
+"state_id": 5
+},
+{
+"name": "Edati",
+"state_id": 5
+},
+{
+"name": "Gbako",
+"state_id": 5
+},
+{
+"name": "Gurara",
+"state_id": 5
+},
+{
+"name": "Katcha",
+"state_id": 5
+},
+{
+"name": "Kontagora",
+"state_id": 5
+},
+{
+"name": "Lapai",
+"state_id": 5
+},
+{
+"name": "Lavun",
+"state_id": 5
+},
+{
+"name": "Magama",
+"state_id": 5
+},
+{
+"name": "Mariga",
+"state_id": 5
+},
+{
+"name": "Mashegu",
+"state_id": 5
+},
+{
+"name": "Mokwa",
+"state_id": 5
+},
+{
+"name": "Moya",
+"state_id": 5
+},
+{
+"name": "Paikoro",
+"state_id": 5
+},
+{
+"name": "Rafi",
+"state_id": 5
+},
+{
+"name": "Rijau",
+"state_id": 5
+},
+{
+"name": "Shiroro",
+"state_id": 5
+},
+{
+"name": "Suleja",
+"state_id": 5
+},
+{
+"name": "Tafa",
+"state_id": 5
+},
+{
+"name": "Wushishi",
+"state_id": 5
+},
+{
+"name": "Abeokuta North",
+"state_id": 34
+},
+{
+"name": "Abeokuta South",
+"state_id": 34
+},
+{
+"name": "Ado-Odo/Ota",
+"state_id": 34
+},
+{
+"name": "Egbado North",
+"state_id": 34
+},
+{
+"name": "Egbado South",
+"state_id": 34
+},
+{
+"name": "Ewekoro",
+"state_id": 34
+},
+{
+"name": "Ifo",
+"state_id": 34
+},
+{
+"name": "Ijebu East",
+"state_id": 34
+},
+{
+"name": "Ijebu North",
+"state_id": 34
+},
+{
+"name": "Ijebu North East",
+"state_id": 34
+},
+{
+"name": "Ijebu Ode",
+"state_id": 34
+},
+{
+"name": "Ikenne",
+"state_id": 34
+},
+{
+"name": "Imeko Afon",
+"state_id": 34
+},
+{
+"name": "Ipokia",
+"state_id": 34
+},
+{
+"name": "Obafemi Owode",
+"state_id": 34
+},
+{
+"name": "Odeda",
+"state_id": 34
+},
+{
+"name": "Odogbolu",
+"state_id": 34
+},
+{
+"name": "Ogun Waterside",
+"state_id": 34
+},
+{
+"name": "Remo North",
+"state_id": 34
+},
+{
+"name": "Shagamu",
+"state_id": 34
+},
+{
+"name": "Akoko North-East",
+"state_id": 35
+},
+{
+"name": "Akoko North-West",
+"state_id": 35
+},
+{
+"name": "Akoko South-West",
+"state_id": 35
+},
+{
+"name": "Akoko South-East",
+"state_id": 35
+},
+{
+"name": "Akure North",
+"state_id": 35
+},
+{
+"name": "Akure South",
+"state_id": 35
+},
+{
+"name": "Ese Odo",
+"state_id": 35
+},
+{
+"name": "Idanre",
+"state_id": 35
+},
+{
+"name": "Ifedore",
+"state_id": 35
+},
+{
+"name": "Ilaje",
+"state_id": 35
+},
+{
+"name": "Ile Oluji/Okeigbo",
+"state_id": 35
+},
+{
+"name": "Irele",
+"state_id": 35
+},
+{
+"name": "Odigbo",
+"state_id": 35
+},
+{
+"name": "Okitipupa",
+"state_id": 35
+},
+{
+"name": "Ondo East",
+"state_id": 35
+},
+{
+"name": "Ondo West",
+"state_id": 35
+},
+{
+"name": "Ose",
+"state_id": 35
+},
+{
+"name": "Owo",
+"state_id": 35
+},
+{
+"name": "Atakunmosa East",
+"state_id": 36
+},
+{
+"name": "Atakunmosa West",
+"state_id": 36
+},
+{
+"name": "Aiyedaade",
+"state_id": 36
+},
+{
+"name": "Aiyedire",
+"state_id": 36
+},
+{
+"name": "Boluwaduro",
+"state_id": 36
+},
+{
+"name": "Boripe",
+"state_id": 36
+},
+{
+"name": "Ede North",
+"state_id": 36
+},
+{
+"name": "Ede South",
+"state_id": 36
+},
+{
+"name": "Ife Central",
+"state_id": 36
+},
+{
+"name": "Ife East",
+"state_id": 36
+},
+{
+"name": "Ife North",
+"state_id": 36
+},
+{
+"name": "Ife South",
+"state_id": 36
+},
+{
+"name": "Egbedore",
+"state_id": 36
+},
+{
+"name": "Ejigbo",
+"state_id": 36
+},
+{
+"name": "Ifedayo",
+"state_id": 36
+},
+{
+"name": "Ifelodunn",
+"state_id": 36
+},
+{
+"name": "Ila",
+"state_id": 36
+},
+{
+"name": "Ilesa East",
+"state_id": 36
+},
+{
+"name": "Ilesa West",
+"state_id": 36
+},
+{
+"name": "Irepodunn",
+"state_id": 36
+},
+{
+"name": "Irewole",
+"state_id": 36
+},
+{
+"name": "Isokan",
+"state_id": 36
+},
+{
+"name": "Iwo",
+"state_id": 36
+},
+{
+"name": "Obokun",
+"state_id": 36
+},
+{
+"name": "Odo Otin",
+"state_id": 36
+},
+{
+"name": "Ola Oluwa",
+"state_id": 36
+},
+{
+"name": "Olorunda",
+"state_id": 36
+},
+{
+"name": "Oriade",
+"state_id": 36
+},
+{
+"name": "Orolu",
+"state_id": 36
+},
+{
+"name": "Osogbo",
+"state_id": 36
+},
+{
+"name": "Afijio",
+"state_id": 37
+},
+{
+"name": "Akinyele",
+"state_id": 37
+},
+{
+"name": "Atiba",
+"state_id": 37
+},
+{
+"name": "Atigbo",
+"state_id": 37
+},
+{
+"name": "Egbeda",
+"state_id": 37
+},
+{
+"name": "Ibadan North",
+"state_id": 37
+},
+{
+"name": "Ibadan North-East",
+"state_id": 37
+},
+{
+"name": "Ibadan North-West",
+"state_id": 37
+},
+{
+"name": "Ibadan South-East",
+"state_id": 37
+},
+{
+"name": "Ibadan South-West",
+"state_id": 37
+},
+{
+"name": "Ibarapa Central",
+"state_id": 37
+},
+{
+"name": "Ibarapa East",
+"state_id": 37
+},
+{
+"name": "Ibarapa North",
+"state_id": 37
+},
+{
+"name": "Ido",
+"state_id": 37
+},
+{
+"name": "Irepo",
+"state_id": 37
+},
+{
+"name": "Iseyin",
+"state_id": 37
+},
+{
+"name": "Itesiwaju",
+"state_id": 37
+},
+{
+"name": "Iwajowa",
+"state_id": 37
+},
+{
+"name": "Kajola",
+"state_id": 37
+},
+{
+"name": "Lagelu",
+"state_id": 37
+},
+{
+"name": "Ogbomosho North",
+"state_id": 37
+},
+{
+"name": "Ogbomosho South",
+"state_id": 37
+},
+{
+"name": "Ogo Oluwa",
+"state_id": 37
+},
+{
+"name": "Olorunsogo",
+"state_id": 37
+},
+{
+"name": "Oluyole",
+"state_id": 37
+},
+{
+"name": "Ona Ara",
+"state_id": 37
+},
+{
+"name": "Orelope",
+"state_id": 37
+},
+{
+"name": "Ori Ire",
+"state_id": 37
+},
+{
+"name": "Oyo",
+"state_id": 37
+},
+{
+"name": "Oyo East",
+"state_id": 37
+},
+{
+"name": "Saki East",
+"state_id": 37
+},
+{
+"name": "Saki West",
+"state_id": 37
+},
+{
+"name": "Bokkos",
+"state_id": 7
+},
+{
+"name": "Barkin Ladi",
+"state_id": 7
+},
+{
+"name": "Basa",
+"state_id": 7
+},
+{
+"name": "Jos East",
+"state_id": 7
+},
+{
+"name": "Jos North",
+"state_id": 7
+},
+{
+"name": "Jos South",
+"state_id": 7
+},
+{
+"name": "Kanam",
+"state_id": 7
+},
+{
+"name": "Kanke",
+"state_id": 7
+},
+{
+"name": "Langtang South",
+"state_id": 7
+},
+{
+"name": "Langtang North",
+"state_id": 7
+},
+{
+"name": "Mangu",
+"state_id": 7
+},
+{
+"name": "Mikang",
+"state_id": 7
+},
+{
+"name": "Pankshin",
+"state_id": 7
+},
+{
+"name": "Qua'an Pan",
+"state_id": 7
+},
+{
+"name": "Riyom",
+"state_id": 7
+},
+{
+"name": "Shendam",
+"state_id": 7
+},
+{
+"name": "Wase",
+"state_id": 7
+},
+{
+"name": "Abua/Odual",
+"state_id": 31
+},
+{
+"name": "Ahoada East",
+"state_id": 31
+},
+{
+"name": "Ahoada West",
+"state_id": 31
+},
+{
+"name": "Akuku-Toru",
+"state_id": 31
+},
+{
+"name": "Andoni",
+"state_id": 31
+},
+{
+"name": "Asari-Toru",
+"state_id": 31
+},
+{
+"name": "Bonny",
+"state_id": 31
+},
+{
+"name": "Degema",
+"state_id": 31
+},
+{
+"name": "Eleme",
+"state_id": 31
+},
+{
+"name": "Emuoha",
+"state_id": 31
+},
+{
+"name": "Etche",
+"state_id": 31
+},
+{
+"name": "Gokana",
+"state_id": 31
+},
+{
+"name": "Ikwerre",
+"state_id": 31
+},
+{
+"name": "Khana",
+"state_id": 31
+},
+{
+"name": "Obio/Akpor",
+"state_id": 31
+},
+{
+"name": "Ogba/Egbema/Ndoni",
+"state_id": 31
+},
+{
+"name": "Ogu/Bolo",
+"state_id": 31
+},
+{
+"name": "Okrika",
+"state_id": 31
+},
+{
+"name": "Omuma",
+"state_id": 31
+},
+{
+"name": "Opobo/Nkoro",
+"state_id": 31
+},
+{
+"name": "Oyigbo",
+"state_id": 31
+},
+{
+"name": "Port Harcourt",
+"state_id": 31
+},
+{
+"name": "Tai",
+"state_id": 31
+},
+{
+"name": "Binji",
+"state_id": 19
+},
+{
+"name": "Bodinga",
+"state_id": 19
+},
+{
+"name": "Dange Shuni",
+"state_id": 19
+},
+{
+"name": "Gada",
+"state_id": 19
+},
+{
+"name": "Goronyo",
+"state_id": 19
+},
+{
+"name": "Gudu",
+"state_id": 19
+},
+{
+"name": "Gwadabawa",
+"state_id": 19
+},
+{
+"name": "Illela",
+"state_id": 19
+},
+{
+"name": "Isa",
+"state_id": 19
+},
+{
+"name": "Kebbe",
+"state_id": 19
+},
+{
+"name": "Kware",
+"state_id": 19
+},
+{
+"name": "Rabah",
+"state_id": 19
+},
+{
+"name": "Sabon Birni",
+"state_id": 19
+},
+{
+"name": "Shagari",
+"state_id": 19
+},
+{
+"name": "Silame",
+"state_id": 19
+},
+{
+"name": "Sokoto North",
+"state_id": 19
+},
+{
+"name": "Sokoto South",
+"state_id": 19
+},
+{
+"name": "Tambuwal",
+"state_id": 19
+},
+{
+"name": "Tangaza",
+"state_id": 19
+},
+{
+"name": "Tureta",
+"state_id": 19
+},
+{
+"name": "Wamako",
+"state_id": 19
+},
+{
+"name": "Wurno",
+"state_id": 19
+},
+{
+"name": "Yabo",
+"state_id": 19
+},
+{
+"name": "Ardo Kola",
+"state_id": 12
+},
+{
+"name": "Bali",
+"state_id": 12
+},
+{
+"name": "Donga",
+"state_id": 12
+},
+{
+"name": "Gashaka",
+"state_id": 12
+},
+{
+"name": "Gassol",
+"state_id": 12
+},
+{
+"name": "Ibi",
+"state_id": 12
+},
+{
+"name": "Jalingo",
+"state_id": 12
+},
+{
+"name": "Karim Lamido",
+"state_id": 12
+},
+{
+"name": "Kumi",
+"state_id": 12
+},
+{
+"name": "Lau",
+"state_id": 12
+},
+{
+"name": "Sardauna",
+"state_id": 12
+},
+{
+"name": "Takum",
+"state_id": 12
+},
+{
+"name": "Ussa",
+"state_id": 12
+},
+{
+"name": "Wukari",
+"state_id": 12
+},
+{
+"name": "Yorro",
+"state_id": 12
+},
+{
+"name": "Zing",
+"state_id": 12
+},
+{
+"name": "Bade",
+"state_id": 13
+},
+{
+"name": "Bursari",
+"state_id": 13
+},
+{
+"name": "Damaturu",
+"state_id": 13
+},
+{
+"name": "Fika",
+"state_id": 13
+},
+{
+"name": "Fune",
+"state_id": 13
+},
+{
+"name": "Geidam",
+"state_id": 13
+},
+{
+"name": "Gujba",
+"state_id": 13
+},
+{
+"name": "Gulani",
+"state_id": 13
+},
+{
+"name": "Jakusko",
+"state_id": 13
+},
+{
+"name": "Karasuwa",
+"state_id": 13
+},
+{
+"name": "Machina",
+"state_id": 13
+},
+{
+"name": "Nangere",
+"state_id": 13
+},
+{
+"name": "Nguru",
+"state_id": 13
+},
+{
+"name": "Potiskum",
+"state_id": 13
+},
+{
+"name": "Tarmuwa",
+"state_id": 13
+},
+{
+"name": "Yunusari",
+"state_id": 13
+},
+{
+"name": "Yusufari",
+"state_id": 13
+},
+{
+"name": "Anka",
+"state_id": 20
+},
+{
+"name": "Bakura",
+"state_id": 20
+},
+{
+"name": "Birnin Magaji/Kiyaw",
+"state_id": 20
+},
+{
+"name": "Bukkuyum",
+"state_id": 20
+},
+{
+"name": "Bungudu",
+"state_id": 20
+},
+{
+"name": "Gummi",
+"state_id": 20
+},
+{
+"name": "Gusau",
+"state_id": 20
+},
+{
+"name": "Kaura Namoda",
+"state_id": 20
+},
+{
+"name": "Maradun",
+"state_id": 20
+},
+{
+"name": "Maru",
+"state_id": 20
+},
+{
+"name": "Shinkafi",
+"state_id": 20
+},
+{
+"name": "Talata Mafara",
+"state_id": 20
+},
+{
+"name": "Chafe",
+"state_id": 20
+},
+{
+"name": "Zurmi",
+"state_id": 20
+},
+{
+"name": "Abaji",
+"state_id": 1
+},
+{
+"name": "Bwari",
+"state_id": 1
+},
+{
+"name": "Gwagwalada",
+"state_id": 1
+},
+{
+"name": "Kuje",
+"state_id": 1
+},
+{
+"name": "Kwali",
+"state_id": 1
+},
+{
+"name": "Municipal Area Council",
+"state_id": 1
+}
+]

@@ -1,0 +1,77 @@
+<div class="page">
+  <app-page-header title="Tracker / Status" icon="route" [subtitle]="meta().sub">
+    <form class="track input-icon" (submit)="$event.preventDefault(); lookup()">
+      <app-icon name="search" [size]="16" />
+      <input class="input" name="ref" [(ngModel)]="ref" placeholder="Track reference, e.g. OHCSF/RRQ/2026/00012" />
+      <button class="btn primary sm" [disabled]="lookupBusy() || !ref.trim()">@if (lookupBusy()) {<span class="spin"></span>} Track</button>
+    </form>
+  </app-page-header>
+
+  <div class="tiles">
+    @for (s of statuses; track s[0]) {
+      <a class="tile" [routerLink]="['/tracker', s[0]]" [class.on]="status() === s[0]" [style.--c]="s[1].color">
+        <span class="ti"><app-icon [name]="s[1].icon" [size]="22" /></span>
+        <div><small>{{ s[1].title }}</small><b>{{ page()?.counts?.[s[1].api] ?? '—' }}</b></div>
+        <span class="bar"></span>
+      </a>
+    }
+  </div>
+
+  <div class="card list">
+    <div class="list-head" [style.--hc]="meta().color">
+      <h3>{{ meta().title }}</h3>
+      <div class="seg">
+        @for (k of kinds; track k.key) { <button [class.on]="kind() === k.key" (click)="setKind(k.key)"><app-icon [name]="k.icon" [size]="14" />{{ k.label }}</button> }
+      </div>
+    </div>
+    <div class="toolbar"><div class="search input-icon grow"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search reference, officer or IPPIS" [(ngModel)]="search" (ngModelChange)="searchChanged()" /></div></div>
+
+    @if (loading() && !page()) { <app-skeleton-rows [count]="7" /> }
+    @else if (page()?.data?.length) {
+      <div class="items" [class.dim]="loading()">
+        @for (it of page()!.data; track it.kind + it.id; let i = $index) {
+          <button class="item" [style.--i]="i" (click)="openItem(it)">
+            <span class="ki" [attr.data-k]="it.kind"><app-icon [name]="kindIcon(it.kind)" [size]="18" /></span>
+            <div class="main">
+              <div class="l1"><b class="mono">{{ it.ref_no }}</b><span class="tag">{{ it.label }}</span><span class="tag soft">{{ it.category }}</span></div>
+              <app-officer [e]="it.employee" [link]="false" [size]="28" [sub]="'IPPIS ' + it.employee.ippis_no" />
+            </div>
+            <div class="mv"><span>{{ it.from || '—' }}</span><app-icon name="arrow-right" [size]="13" /><span class="to" [title]="it.to_name ?? ''">{{ it.to }}</span></div>
+            <div class="when">
+              @if (status() === 'pending') { <span class="age" [class]="age(it).cls"><app-icon name="clock" [size]="13" /> {{ age(it).text }}</span><small>submitted {{ date(it.created_at) }}</small> }
+              @else { <app-status [value]="it.status" /><small>{{ it.approver ?? '' }} · {{ timeAgo(it.decided_at) }}</small> }
+              @if (status() === 'rejected' && it.remarks) { <small class="why" [title]="it.remarks">“{{ it.remarks }}”</small> }
+            </div>
+            <app-icon class="chev" name="chevron-right" [size]="18" />
+          </button>
+        }
+      </div>
+      <app-paginator [page]="page()" (go)="load($event)" />
+    } @else { <app-empty [icon]="meta().icon" [title]="'Nothing ' + meta().title.toLowerCase()" text="No items match this view." /> }
+  </div>
+
+  @if (openDeployment(); as id) { <app-deployment-detail [id]="id" (close)="openDeployment.set(null)" (changed)="load()" /> }
+
+  @if (request(); as r) {
+    <app-modal [drawer]="true" [width]="620" [title]="r.ref_no" icon="inbox" [subtitle]="'Re-deployment request · ' + r.reason_category" (close)="request.set(null)">
+      <div class="row" style="margin-bottom:14px"><app-officer [e]="r.employee" [size]="46" [sub]="'IPPIS ' + r.employee?.ippis_no" /><span class="spacer"></span><app-status [value]="r.status" /></div>
+      <div class="mvbig"><span>{{ r.current_ministry?.name ?? '—' }}</span><app-icon name="arrow-right" [size]="16" /><b>{{ r.preferred_ministry?.name }}</b></div>
+      <p class="small reason">{{ r.reason }}</p>
+      @if (r.remarks) { <p class="small reason"><b>Minute:</b> {{ r.remarks }}</p> }
+      <h4 class="mini-title">Tracking</h4>
+      <app-timeline [events]="r.events ?? []" [flow]="['submitted', 'approved', 'letter_issued']" />
+      <ng-container footer>
+        <a class="btn" routerLink="/requests" [queryParams]="{ id: r.id }">Open in requests</a>
+        <span class="spacer"></span>
+        @if (r.status === 'Pending' && auth.canApprove()) { <button class="btn primary" (click)="deciding.set(r)"><app-icon name="check-circle" [size]="15" /> Decide</button> }
+      </ng-container>
+    </app-modal>
+  }
+
+  @if (deciding(); as r) {
+    <app-decision title="Decide on re-deployment request" endpoint="redeployment-requests" [recordId]="r.id" [extra]="{ to_ministry_id: r.preferred_ministry_id, to_state_id: r.preferred_state_id }" (close)="deciding.set(null)" (decided)="decided()">
+      <app-officer [e]="r.employee" [link]="false" [sub]="(r.current_ministry?.acronym || '—') + ' → ' + (r.preferred_ministry?.acronym || r.preferred_ministry?.name)" />
+      <p class="small" style="margin-top:10px">Approval issues a Re-Deployment to the preferred MDA, effective in two weeks. To change the MDA or date, decide from the Requests page.</p>
+    </app-decision>
+  }
+</div>

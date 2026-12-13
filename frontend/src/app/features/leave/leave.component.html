@@ -1,0 +1,83 @@
+<div class="page">
+  <app-page-header title="Leave Management" icon="calendar-check" subtitle="Annual, casual, sick, maternity, study and other leave under the Public Service Rules">
+    <button class="btn primary" (click)="openApply()"><app-icon name="plus" [size]="16" /> Apply for leave</button>
+  </app-page-header>
+
+  @if (auth.user()?.employee_id) {
+    <div class="balances">
+      @for (b of balances(); track b.id; let i = $index) {
+        <button class="bal card hover reveal" [style.--i]="i" [style.--c]="b.color" (click)="openApply(b)">
+          <div class="ring">
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="t" /><circle cx="18" cy="18" r="15.9" class="b" [style.stroke-dasharray]="(100 - b.pct) + ' 100'" /></svg>
+            <b>{{ b.left }}</b>
+          </div>
+          <div class="bal-txt"><b>{{ b.name }}</b><span>{{ b.used }} of {{ b.allowed }} days used</span><em>Apply <app-icon name="arrow-right" [size]="12" /></em></div>
+        </button>
+      }
+    </div>
+  }
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="row wrap" style="gap:6px">
+        @for (s of ['', 'Pending', 'Approved', 'Rejected']; track s) { <button class="chip" [class.active]="f['status'] === s && !f['current']" (click)="setStatus(s)">{{ s || 'All applications' }}</button> }
+        @if (!isStaff()) { <button class="chip" [class.active]="!!f['current']" (click)="onLeaveToday()"><app-icon name="clock" [size]="13" /> On leave today</button> }
+      </div>
+      <span class="spacer"></span>
+      <select class="input" style="width:auto" [(ngModel)]="f['leave_type_id']" (ngModelChange)="load(1)"><option value="">All leave types</option>@for (t of types(); track t.id) {<option [value]="t.id">{{ t.name }}</option>}</select>
+      @if (!isStaff()) { <div class="search input-icon"><app-icon name="search" [size]="16" /><input class="input" placeholder="Search officer" [(ngModel)]="f['search']" (ngModelChange)="searchChanged()" /></div> }
+    </div>
+
+    @if (loading() && !page()) { <app-skeleton-rows /> }
+    @else if (page()?.data?.length) {
+      <div class="table-wrap"><table class="table">
+        <thead><tr>@if (!isStaff()) {<th>Officer</th>}<th>Leave type</th><th>Period</th><th>Days</th><th>Relief officer</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          @for (l of page()!.data; track l.id; let i = $index) {
+            <tr [style.--i]="i">
+              @if (!isStaff()) {
+                <td><a class="row" [routerLink]="['/staff', l.employee_id]" style="color:inherit;text-decoration:none">
+                  <app-avatar [seed]="l.employee_id" [gender]="l.employee?.gender ?? 'Male'" [photo]="l.employee?.photo_url" [size]="36" />
+                  <div><div class="strong">{{ l.employee?.full_name }}</div><div class="tiny muted">{{ l.employee?.file_no }} · {{ l.employee?.ministry?.acronym }}</div></div></a></td>
+              }
+              <td><span class="badge plain" [style.--c]="l.leave_type?.color">{{ l.leave_type?.name }}</span></td>
+              <td class="nowrap"><div class="small">{{ date(l.start_date) }} → {{ date(l.end_date) }}</div>@if (l.reason) {<div class="tiny muted truncate" style="max-width:240px">{{ l.reason }}</div>}</td>
+              <td><b>{{ l.days }}</b> <span class="tiny muted">wkdays</span></td>
+              <td class="small">{{ l.relief_officer ? l.relief_officer.first_name + ' ' + l.relief_officer.last_name : '—' }}</td>
+              <td><app-status [value]="l.status" />@if (l.remarks && l.status !== 'Pending') {<div class="tiny muted truncate" style="max-width:180px;margin-top:3px" [title]="l.remarks">{{ l.remarks }}</div>}</td>
+              <td class="text-right">@if (l.status === 'Pending' && auth.canApprove()) {<button class="btn sm primary" (click)="deciding.set(l)">Review</button>}</td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+      <app-paginator [page]="page()" (go)="load($event)" />
+    } @else { <app-empty icon="calendar" title="No leave applications" text="Applications you submit will appear here." /> }
+  </div>
+
+  @if (applying()) {
+    <app-modal title="Leave application" icon="calendar" subtitle="Weekends are excluded from the day count" [width]="620" (close)="applying.set(false)">
+      <div class="form-grid">
+        @if (!isStaff()) { <div class="field span-all"><span>Officer (leave blank for yourself)</span><app-employee-picker [(value)]="officer" /></div> }
+        <div class="field span-all"><span>Leave type</span>
+          <div class="types">@for (t of types(); track t.id) {<button type="button" class="type" [class.on]="form['leave_type_id'] === t.id" [style.--c]="t.color" (click)="form['leave_type_id'] = t.id">{{ t.name }}<small>{{ t.days_allowed }}d</small></button>}</div></div>
+        <label class="field"><span>Start date</span><input type="date" class="input" [(ngModel)]="form['start_date']" (ngModelChange)="formStart.set($event)" /></label>
+        <label class="field"><span>End date</span><input type="date" class="input" [class.invalid]="errors()['end_date']" [(ngModel)]="form['end_date']" (ngModelChange)="formEnd.set($event)" />@if (errors()['end_date']) {<small class="err">{{ errors()['end_date'] }}</small>}</label>
+        <div class="days span-all"><app-icon name="calendar-check" [size]="18" /> <b>{{ workingDays() }}</b> working day{{ workingDays() === 1 ? '' : 's' }} requested</div>
+        <div class="field span-all"><span>Relief officer</span><app-employee-picker [(value)]="relief" placeholder="Officer to act in your absence" />@if (errors()['relief_officer_id']) {<small class="err">{{ errors()['relief_officer_id'] }}</small>}</div>
+        <label class="field span-all"><span>Reason</span><textarea class="input" [(ngModel)]="form['reason']" placeholder="e.g. Annual vacation with family in Enugu"></textarea></label>
+      </div>
+      <ng-container footer>
+        <button class="btn" (click)="applying.set(false)">Cancel</button>
+        <button class="btn primary" [disabled]="saving() || !workingDays()" (click)="apply()">@if (saving()) {<span class="spin"></span>} Submit application</button>
+      </ng-container>
+    </app-modal>
+  }
+
+  @if (deciding(); as l) {
+    <app-decision title="Review leave application" endpoint="leave-requests" [recordId]="l.id" (close)="deciding.set(null)" (decided)="decided()">
+      <div class="row"><app-avatar [seed]="l.employee_id" [gender]="l.employee?.gender ?? 'Male'" [photo]="l.employee?.photo_url" [size]="48" />
+        <div><b>{{ l.employee?.full_name }}</b><div class="small muted">{{ l.leave_type?.name }} · {{ l.days }} working days · {{ date(l.start_date) }} → {{ date(l.end_date) }}</div></div></div>
+      @if (l.reason) { <p class="small" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--surface-2)">{{ l.reason }}</p> }
+    </app-decision>
+  }
+</div>

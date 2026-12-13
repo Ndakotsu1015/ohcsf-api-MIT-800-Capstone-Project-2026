@@ -1,0 +1,113 @@
+<div class="shell" [class.mini]="collapsed()" [class.mobile-open]="mobileOpen()">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="crest"><span></span><span></span><span></span></div>
+      <div class="brand-text">
+        <div class="t1">OHCSF</div>
+        <div class="t2">Deployment &amp; Redeployment</div>
+      </div>
+    </div>
+
+    <nav>
+      @for (g of nav(); track g.title; let gi = $index) {
+        <div class="group" [class.closed]="g.collapsible && closed()[g.title]">
+          @if (g.collapsible) {
+            <button type="button" class="group-title toggle" (click)="toggleGroup(g.title)" [attr.aria-expanded]="!closed()[g.title]">
+              {{ g.title }}<app-icon name="chevron-down" [size]="14" />
+            </button>
+          } @else {
+            <div class="group-title">{{ g.title }}</div>
+          }
+          <div class="items"><div>
+            @for (item of g.items; track item.link; let i = $index) {
+              <a class="nav-link" [routerLink]="item.link" routerLinkActive="active" [title]="item.label" [style.--i]="gi * 3 + i">
+                <app-icon [name]="item.icon" [size]="19" />
+                <span class="label">{{ item.label }}</span>
+                @if (item.badge && pending()[item.badge]) { <span class="count">{{ pending()[item.badge] }}</span> }
+              </a>
+            }
+          </div></div>
+        </div>
+      }
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="flag"><i></i><i></i><i></i></div>
+      <div class="foot-text">Federal Republic of Nigeria<br /><span>Office of the Head of the Civil Service</span></div>
+    </div>
+  </aside>
+  <div class="scrim" (click)="mobileOpen.set(false)"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn ghost icon only-mobile" (click)="mobileOpen.set(true)" aria-label="Open menu"><app-icon name="menu" /></button>
+      <button class="btn ghost icon only-desktop" (click)="toggleSidebar()" aria-label="Collapse sidebar"><app-icon name="menu" /></button>
+
+      @if (auth.canManageStaff() || auth.canApprove()) {
+        <form class="search input-icon" (submit)="$event.preventDefault(); search(q.value); q.value = ''">
+          <app-icon name="search" [size]="16" />
+          <input #q id="global-search" class="input" placeholder="Search officers by name, IPPIS or file no…" autocomplete="off" />
+          <kbd>⌘K</kbd>
+        </form>
+      } @else {
+        <div class="greeting"><b>Welcome, {{ auth.firstName() }}</b><span>{{ today }}</span></div>
+      }
+
+      <div class="spacer"></div>
+
+      @if (canScan()) {
+        <a routerLink="/reporting" class="btn scan-btn" title="Scan a deployment letter or ID card QR"><app-icon name="scan" [size]="17" /><span>Scan QR</span></a>
+      }
+
+      <button class="btn ghost icon theme" (click)="theme.toggle()" [attr.aria-label]="'Switch theme'">
+        <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
+      </button>
+
+      @if (auth.canApprove()) {
+        <div class="pop-wrap">
+          <button class="btn ghost icon bell" (click)="bellOpen.set(!bellOpen()); menuOpen.set(false)" aria-label="Pending approvals">
+            <app-icon name="bell" />
+            @if (pendingTotal()) { <span class="dot">{{ pendingTotal() }}</span> }
+          </button>
+          @if (bellOpen()) {
+            <div class="popover">
+              <div class="pop-head">Awaiting your approval</div>
+              <a routerLink="/tracker/pending" [queryParams]="{ kind: 'deployment' }" class="pop-item"><span class="pi" style="--c: var(--green-600)"><app-icon name="send" [size]="16" /></span>Deployments &amp; re-deployments<b>{{ pending().deployments }}</b></a>
+              <a routerLink="/tracker/pending" [queryParams]="{ kind: 'request' }" class="pop-item"><span class="pi" style="--c: var(--blue)"><app-icon name="inbox" [size]="16" /></span>Re-deployment requests<b>{{ pending().requests }}</b></a>
+              <a routerLink="/enrollment" [queryParams]="{ enrollment_status: 'Enrolled' }" class="pop-item"><span class="pi" style="--c: var(--purple)"><app-icon name="fingerprint" [size]="16" /></span>Enrollments to verify<b>{{ pending().enrollment }}</b></a>
+              <a routerLink="/leave" [queryParams]="{ status: 'Pending' }" class="pop-item"><span class="pi" style="--c: var(--teal)"><app-icon name="calendar" [size]="16" /></span>Leave applications<b>{{ pending().leave }}</b></a>
+              <a routerLink="/promotions" [queryParams]="{ status: 'Pending' }" class="pop-item"><span class="pi" style="--c: var(--gold-500)"><app-icon name="trending" [size]="16" /></span>Promotion recommendations<b>{{ pending().promotions }}</b></a>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="pop-wrap">
+        <button class="user" (click)="menuOpen.set(!menuOpen()); bellOpen.set(false)">
+          @if (auth.user()?.employee; as e) {
+            <app-avatar [seed]="e.id" [gender]="e.gender" [photo]="e.photo_url" [size]="38" />
+          } @else {
+            <app-avatar [seed]="auth.user()?.id ?? 1" [size]="38" />
+          }
+          <span class="who">
+            <b>{{ auth.user()?.name }}</b>
+            <small>{{ auth.user()?.role_label }}</small>
+          </span>
+          <app-icon name="chevron-down" [size]="16" />
+        </button>
+        @if (menuOpen()) {
+          <div class="popover right">
+            <div class="pop-head">{{ auth.user()?.email }}</div>
+            <a routerLink="/me" class="pop-item"><span class="pi"><app-icon name="id-card" [size]="16" /></span>My profile</a>
+            <a routerLink="/settings" class="pop-item"><span class="pi"><app-icon name="key" [size]="16" /></span>Change password</a>
+            <button class="pop-item danger" (click)="auth.logout()"><span class="pi" style="--c: var(--red)"><app-icon name="logout" [size]="16" /></span>Sign out</button>
+          </div>
+        }
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

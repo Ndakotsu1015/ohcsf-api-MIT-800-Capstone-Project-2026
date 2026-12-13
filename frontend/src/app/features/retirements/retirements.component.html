@@ -1,0 +1,46 @@
+<div class="page">
+  <app-page-header title="Retirement Planner" icon="hourglass" subtitle="Statutory retirement at 60 years of age or 35 years of service — whichever comes first">
+    <select class="input" style="width:auto" [(ngModel)]="ministry" (ngModelChange)="load()"><option value="">All MDAs</option>@for (m of l()?.ministries ?? []; track m.id) {<option [ngValue]="m.id">{{ m.acronym || m.name }}</option>}</select>
+    <div class="seg">@for (m of [6, 12, 24, 60]; track m) {<button [class.on]="months === m" (click)="months = m; load()">{{ m < 12 ? m + ' mo' : m / 12 + ' yr' + (m > 12 ? 's' : '') }}</button>}</div>
+  </app-page-header>
+
+  @if (r(); as r) {
+    <div class="stats">
+      <app-stat class="reveal" label="Retiring in window" [value]="r.summary.total" icon="hourglass" color="var(--orange)" />
+      <app-stat class="reveal" style="--i:1" label="Within 90 days" [value]="r.summary.next_90_days" icon="alert" color="var(--red)" hint="Commence exit processing" />
+      <app-stat class="reveal" style="--i:2" label="By age (60 yrs)" [value]="r.summary.by_age" icon="user" color="var(--blue)" />
+      <app-stat class="reveal" style="--i:3" label="By service (35 yrs)" [value]="r.summary.by_service" icon="briefcase" color="var(--purple)" />
+      <app-stat class="reveal" style="--i:4" label="Directorate (GL 15+)" [value]="r.summary.directors" icon="award" color="var(--gold-500)" hint="Succession planning needed" />
+    </div>
+
+    <div class="layout">
+      <div class="card timeline-card" [class.dim]="loading()">
+        <div class="card-head"><div><h3>Timeline</h3><div class="sub">Grouped by month of exit</div></div></div>
+        <div class="card-body">
+          @for (g of groups(); track g.key; let gi = $index) {
+            <div class="month" [style.--i]="gi">
+              <div class="m-label"><span class="dot"></span><b>{{ g.label }}</b><span class="badge plain" style="--c: var(--orange)">{{ g.list.length }}</span></div>
+              <div class="m-list">
+                @for (e of g.list; track e.id) {
+                  <a class="person" [routerLink]="['/staff', e.id]">
+                    <app-avatar [seed]="e.id" [gender]="e.gender" [photo]="e.photo_url" [size]="42" />
+                    <div class="p-main"><b class="truncate">{{ e.title }} {{ e.full_name }}</b><span class="truncate">{{ e.designation?.name }} · {{ e.grade_level?.name }} · {{ e.ministry?.acronym || e.ministry?.name }}</span></div>
+                    <div class="p-side"><b [style.color]="urgency(e.days_left ?? 0)">{{ e.days_left }} days</b><span>{{ date(e.retirement_date) }} · {{ e.retirement_basis }}</span></div>
+                  </a>
+                }
+              </div>
+            </div>
+          } @empty { <app-empty icon="hourglass" title="No retirements in this window" /> }
+        </div>
+      </div>
+      <div class="card side">
+        <div class="card-head"><div><h3>Exits by quarter</h3><div class="sub">Plan recruitment & handover</div></div></div>
+        <div class="card-body">@if (chart(); as c) {<app-chart [config]="c" [height]="260" />}
+          <div class="note"><app-icon name="info" [size]="16" /><p>Officers should be notified at least <b>3 months</b> before the effective date of retirement (PSR 021001). Pension documentation is processed with PenCom and the officer's PFA.</p></div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="stats">@for (i of [1,2,3,4,5]; track i) {<div class="card skeleton" style="height:150px"></div>}</div>
+  }
+</div>

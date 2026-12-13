@@ -1,0 +1,206 @@
+<div class="page">
+  @if (notFound()) {
+    <div class="card"><app-empty icon="user" title="No staff record linked" text="This account is not linked to an officer on the nominal roll." /></div>
+  } @else if (e(); as e) {
+    <a class="back" [routerLink]="id() ? '/staff' : '/dashboard'"><app-icon name="arrow-left" [size]="16" /> Back</a>
+
+    <section class="hero card">
+      <div class="cover"><div class="cover-pattern"></div></div>
+      <div class="hero-body">
+        <div class="photo">
+          <app-avatar [seed]="e.id" [gender]="e.gender" [photo]="e.photo_url" [size]="128" />
+          @if (canEdit()) {
+            <label class="upload" [class.busy]="uploading()" title="Upload passport photograph">
+              @if (uploading()) { <span class="spin"></span> } @else { <app-icon name="upload" [size]="16" /> }
+              <input type="file" accept="image/*" (change)="upload($event)" hidden />
+            </label>
+          }
+        </div>
+        <div class="ident">
+          <div class="row wrap"><h1>{{ e.title }} {{ e.full_name }}</h1><app-status [value]="e.employment_status" /></div>
+          <p class="desig">{{ e.designation?.name }} · <b>{{ e.grade_level?.name }}</b> Step {{ e.step }}</p>
+          <div class="chips">
+            <span><app-icon name="landmark" [size]="14" /> {{ e.ministry?.name }}</span>
+            @if (e.department) { <span><app-icon name="layers" [size]="14" /> {{ e.department.name }}</span> }
+            <span><app-icon name="map" [size]="14" /> {{ e.lga?.name }}, {{ e.state?.name }}</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          @if (canEdit()) {
+            <a class="btn" [routerLink]="['/staff', e.id, 'edit']"><app-icon name="edit" [size]="16" /> Edit record</a>
+            @if (auth.isAdmin()) { <button class="btn danger icon" (click)="confirmDelete.set(true)" title="Archive record"><app-icon name="trash" [size]="16" /></button> }
+          }
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><span>File No.</span><b class="mono">{{ e.file_no }}</b></div>
+        <div class="kpi"><span>IPPIS No.</span><b class="mono">{{ e.ippis_no }}</b></div>
+        <div class="kpi"><span>Years in service</span><b>{{ e.years_in_service }}</b></div>
+        <div class="kpi"><span>Age</span><b>{{ e.age }}</b></div>
+        <div class="kpi"><span>Annual leave {{ 2026 }}</span><b>{{ leaveUsed() }} / {{ annualAllowance() }} days</b></div>
+        <div class="kpi"><span>Latest APER</span><b [style.color]="latestAper() ? scoreColor(latestAper()!.total_score) : ''">{{ latestAper() ? latestAper()!.total_score + '% · ' + latestAper()!.rating : '—' }}</b></div>
+      </div>
+
+      <div class="service">
+        <div class="row small"><span><b>Career timeline</b> · first appointed {{ date(e.date_of_first_appointment) }}</span><span class="spacer"></span>
+          <span class="muted">Retires <b [style.color]="daysToRetire() < 365 ? 'var(--orange)' : ''">{{ date(e.retirement_date) }}</b> ({{ daysToRetire() > 0 ? daysToRetire().toLocaleString() + ' days left' : 'due' }})</span></div>
+        <div class="track"><i [style.width.%]="serviceProgress()"></i><span class="marker" [style.left.%]="serviceProgress()"></span></div>
+      </div>
+    </section>
+
+    <div class="tabs">
+      @for (t of tabs; track t.key) {
+        <button class="tab" [class.active]="tab() === t.key" (click)="tab.set(t.key)"><app-icon [name]="t.icon" [size]="15" /> {{ t.label }}</button>
+      }
+    </div>
+
+    @switch (tab()) {
+      @case ('overview') {
+        <div class="grid two">
+          <div class="card pad reveal">
+            <h3 class="sec"><app-icon name="user" [size]="16" /> Personal information</h3>
+            <dl>
+              <dt>Gender</dt><dd>{{ e.gender }}</dd>
+              <dt>Date of birth</dt><dd>{{ date(e.date_of_birth) }}</dd>
+              <dt>Marital status</dt><dd>{{ e.marital_status }}</dd>
+              <dt>Religion</dt><dd>{{ e.religion || '—' }}</dd>
+              <dt>State / LGA of origin</dt><dd>{{ e.state?.name }} / {{ e.lga?.name }}</dd>
+              <dt>Geopolitical zone</dt><dd>{{ e.state?.zone?.name }}</dd>
+              <dt>NIN</dt><dd class="mono">{{ e.nin }}</dd>
+              <dt>Phone</dt><dd><a [href]="'tel:' + e.phone">{{ e.phone }}</a></dd>
+              <dt>Email</dt><dd><a [href]="'mailto:' + e.email">{{ e.email }}</a></dd>
+              <dt>Residential address</dt><dd>{{ e.residential_address || '—' }}</dd>
+            </dl>
+          </div>
+          <div class="stack">
+            <div class="card pad reveal" style="--i:1">
+              <h3 class="sec"><app-icon name="briefcase" [size]="16" /> Employment</h3>
+              <dl>
+                <dt>Cadre</dt><dd>{{ e.cadre?.name }}</dd>
+                <dt>Unit</dt><dd>{{ e.unit?.name || '—' }}</dd>
+                <dt>Present appointment</dt><dd>{{ date(e.date_of_present_appointment) }}</dd>
+                <dt>Confirmed</dt><dd>{{ date(e.date_of_confirmation) }}</dd>
+                <dt>Salary bank</dt><dd>{{ e.bank_name || '—' }}</dd>
+              </dl>
+            </div>
+            <div class="card pad reveal" style="--i:2">
+              <h3 class="sec"><app-icon name="graduation" [size]="16" /> Qualifications</h3>
+              @for (q of e.qualifications ?? []; track $index) {
+                <div class="qual"><span class="yr">{{ q.year }}</span><div><b>{{ q.qualification }}</b><div class="tiny muted">{{ q.institution }}</div></div></div>
+              } @empty { <p class="muted small">{{ e.highest_qualification || 'No qualifications recorded.' }}</p> }
+            </div>
+            <div class="card pad reveal" style="--i:3">
+              <h3 class="sec"><app-icon name="heart" [size]="16" /> Next of kin</h3>
+              <dl><dt>Name</dt><dd>{{ e.next_of_kin_name || '—' }}</dd><dt>Relationship</dt><dd>{{ e.next_of_kin_relationship || '—' }}</dd><dt>Phone</dt><dd>{{ e.next_of_kin_phone || '—' }}</dd></dl>
+            </div>
+          </div>
+        </div>
+      }
+      @case ('career') {
+        <div class="card pad reveal">
+          <div class="vt">
+            @for (p of e.deployments ?? []; track p.id; let i = $index) {
+              <div class="vt-item" [style.--i]="i">
+                <span class="vt-dot" [style.background]="p.status === 'Reported' ? 'var(--teal)' : p.status === 'Approved' ? 'var(--green-600)' : p.status === 'Rejected' ? 'var(--red)' : 'var(--gold-500)'"></span>
+                <a class="vt-card link" [routerLink]="[p.type === 'Deployment' ? '/deployment' : '/redeployment']" [queryParams]="{ id: p.id }">
+                  <div class="row"><b>{{ p.type }}</b><span class="mono tiny muted">{{ p.ref_no }}</span><app-status [value]="p.status" /><span class="spacer"></span><span class="tiny muted">{{ date(p.effective_date) }}</span></div>
+                  <div class="move"><span>{{ p.from_ministry?.acronym || p.from_ministry?.name || 'New appointment' }}</span><app-icon name="arrow-right" [size]="14" /><b>{{ p.to_ministry?.acronym || p.to_ministry?.name }}</b>@if (p.to_department) {<span class="muted"> · {{ p.to_department.name }}</span>}</div>
+                  <p class="small muted"><app-icon name="map-pin" [size]="12" /> {{ p.duty_station }}{{ p.to_state ? ', ' + p.to_state.name : '' }}@if (p.reporting_log) { · reported {{ date(p.reporting_log.reported_at) }} }</p>
+                </a>
+              </div>
+            }
+            @for (r of e.redeployment_requests ?? []; track r.id) {
+              @if (r.status === 'Pending') {
+                <div class="vt-item"><span class="vt-dot" style="background: var(--gold-500)"></span>
+                  <a class="vt-card link" routerLink="/requests" [queryParams]="{ id: r.id }"><div class="row"><b>Re-deployment request</b><span class="mono tiny muted">{{ r.ref_no }}</span><app-status [value]="r.status" /></div>
+                    <div class="small muted">Preferred: {{ r.preferred_ministry?.name }} · {{ r.reason_category }}</div></a></div>
+              }
+            }
+            <div class="vt-item">
+              <span class="vt-dot" style="background: var(--blue)"></span>
+              <div class="vt-card"><b>First appointment</b><div class="small muted">{{ date(e.date_of_first_appointment) }} — appointed into the Federal Civil Service</div></div>
+            </div>
+          </div>
+        </div>
+      }
+      @case ('idcard') {
+        <div class="card pad reveal idc">
+          <app-id-card [employee]="e" />
+          <div class="idc-info">
+            <h3>Officer QR ID card</h3>
+            <p class="small muted">Scanning the QR opens the public verification page, which confirms identity, current MDA and enrollment status without exposing personal details.</p>
+            <dl><dt>Enrollment</dt><dd><app-status [value]="e.enrollment_status ?? 'Pending'" /></dd>
+              <dt>Biometrics</dt><dd>{{ e.biometric ? e.biometric.fingers.length + ' fingerprints · quality ' + e.biometric.quality : 'Not captured' }}</dd>
+              <dt>Enrolled</dt><dd>{{ date(e.enrolled_at ?? null) }}{{ e.enroller ? ' by ' + e.enroller.name : '' }}</dd>
+              <dt>Verified</dt><dd>{{ date(e.verified_at ?? null) }}</dd></dl>
+            @if (canEdit()) { <a class="btn sm" routerLink="/biometrics" [queryParams]="{ employee: e.id }"><app-icon name="fingerprint" [size]="14" /> {{ e.biometric ? 'Recapture' : 'Capture' }} biometrics</a> }
+          </div>
+        </div>
+      }
+      @case ('leave') {
+        <div class="card reveal">
+          @if (e.leave_requests?.length) {
+            <div class="table-wrap"><table class="table">
+              <thead><tr><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead>
+              <tbody>@for (l of e.leave_requests; track l.id; let i = $index) {
+                <tr [style.--i]="i"><td><span class="badge plain" [style.--c]="l.leave_type?.color">{{ l.leave_type?.name }}</span></td><td>{{ date(l.start_date) }}</td><td>{{ date(l.end_date) }}</td><td class="strong">{{ l.days }}</td><td class="truncate" style="max-width:260px">{{ l.reason }}</td><td><app-status [value]="l.status" /></td></tr>
+              }</tbody>
+            </table></div>
+          } @else { <app-empty icon="calendar" title="No leave history" /> }
+        </div>
+      }
+      @case ('training') {
+        <div class="grid cards3">
+          @for (t of e.trainings ?? []; track t.id; let i = $index) {
+            <a class="card pad hover tcard pop" [routerLink]="['/trainings', t.training.id]" [style.--i]="i">
+              <div class="row"><span class="badge plain" style="--c: var(--teal)">{{ t.training.category }}</span><span class="spacer"></span><app-status [value]="t.status" /></div>
+              <h4>{{ t.training.title }}</h4>
+              <p class="small muted">{{ t.training.provider }} · {{ t.training.venue }}</p>
+              <div class="row small" style="margin-top:10px"><app-icon name="calendar" [size]="14" /> {{ date(t.training.start_date) }}<span class="spacer"></span>@if (t.score) {<b>{{ t.score }}%</b>}</div>
+              @if (t.certificate_no) { <div class="cert"><app-icon name="award" [size]="14" /> {{ t.certificate_no }}</div> }
+            </a>
+          } @empty { <div class="card"><app-empty icon="graduation" title="No training records" /></div> }
+        </div>
+      }
+      @case ('promotions') {
+        <div class="card reveal">
+          @if (e.promotions?.length) {
+            <div class="table-wrap"><table class="table">
+              <thead><tr><th>Exercise</th><th>From</th><th>To</th><th>Exam</th><th>APER</th><th>Effective</th><th>Status</th></tr></thead>
+              <tbody>@for (p of e.promotions; track p.id; let i = $index) {
+                <tr [style.--i]="i"><td class="strong">{{ p.year }}</td><td>{{ p.from_grade_level?.name }}</td><td><b>{{ p.to_grade_level?.name }}</b></td><td>{{ p.exam_score ?? '—' }}</td><td>{{ p.aper_score ?? '—' }}</td><td>{{ date(p.effective_date) }}</td><td><app-status [value]="p.status" /></td></tr>
+              }</tbody>
+            </table></div>
+          } @else { <app-empty icon="trending" title="No promotion records" /> }
+        </div>
+      }
+      @case ('appraisals') {
+        <div class="grid cards3">
+          @for (a of e.appraisals ?? []; track a.id; let i = $index) {
+            <div class="card pad aper pop" [style.--i]="i">
+              <div class="row"><b class="yr-big">{{ a.year }}</b><span class="spacer"></span><app-status [value]="a.status" /></div>
+              <div class="score" [style.--c]="scoreColor(a.total_score)" [style.--p]="a.total_score">
+                <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="t" /><circle cx="18" cy="18" r="15.9" class="b" [style.stroke-dasharray]="a.total_score + ' 100'" /></svg>
+                <div><b>{{ a.total_score }}%</b><span>{{ a.rating }}</span></div>
+              </div>
+              <p class="tiny muted">Appraiser: {{ a.appraiser ? a.appraiser.first_name + ' ' + a.appraiser.last_name : '—' }}</p>
+            </div>
+          } @empty { <div class="card"><app-empty icon="star" title="No APER records" /></div> }
+        </div>
+      }
+    }
+
+    @if (confirmDelete()) {
+      <app-modal title="Archive officer record?" icon="trash" subtitle="The record is soft-deleted and can be restored by the database administrator." (close)="confirmDelete.set(false)">
+        <p>Are you sure you want to archive <b>{{ e.full_name }}</b> ({{ e.file_no }})?</p>
+        <ng-container footer>
+          <button class="btn" (click)="confirmDelete.set(false)">Cancel</button>
+          <button class="btn solid-danger" (click)="remove()">Archive record</button>
+        </ng-container>
+      </app-modal>
+    }
+  } @else {
+    <div class="card skeleton" style="height:340px;margin-top:30px"></div>
+  }
+</div>
