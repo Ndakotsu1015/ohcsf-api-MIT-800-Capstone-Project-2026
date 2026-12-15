@@ -183,13 +183,13 @@ class DemoDeploymentSeeder extends Seeder
             'letter_issued_at' => $moved ? $decided : null, 'reported_at' => $reportedAt,
             'remarks' => match ($status) {
                 'Rejected' => ['Not approved: receiving MDA has no vacancy on the officer\'s grade level.', 'Declined: the officer is due for retirement within 12 months.', 'Not approved: officer is currently on a training programme.'][mt_rand(0, 2)],
-                'Approved', 'Reported' => 'Approved. Officer to report to the Director (HRM) of the receiving MDA.',
+                'Approved', 'Reported' => 'Approved. Officer to report to the Director (DAR) of the receiving MDA.',
                 default => null,
             },
             'created_at' => $created, 'updated_at' => $reportedAt ?? $decided ?? $created,
         ]);
 
-        $events = [['submitted', "{$type} request submitted", 'Raised by Mr Terver Iorver (HR Officer).', $created]];
+        $events = [['submitted', "{$type} request submitted", 'Raised by Mr Terver Iorver (DAR Officer).', $created]];
         $approverName = DB::table('users')->where('id', $approver)->value('name');
         if ($status === 'Rejected') {
             $events[] = ['rejected', "{$type} not approved", "Declined by {$approverName}.", $decided];
@@ -277,7 +277,7 @@ class DemoDeploymentSeeder extends Seeder
             'reason' => 'Approved re-deployment request.', 'effective_date' => $effective->toDateString(), 'reporting_deadline' => $deadline->toDateString(),
             'status' => $reported ? 'Reported' : 'Approved', 'request_id' => $requestId, 'requested_by' => $this->users['hr_officer'],
             'approved_by' => $approver, 'decided_at' => $decided, 'letter_issued_at' => $decided, 'reported_at' => $reported ? $reportedAt : null,
-            'remarks' => 'Approved. Officer to report to the Director (HRM) of the receiving MDA.',
+            'remarks' => 'Approved. Officer to report to the Director (DAR) of the receiving MDA.',
             'created_at' => $decided, 'updated_at' => $reported ? $reportedAt : $decided,
         ]);
         $events = [

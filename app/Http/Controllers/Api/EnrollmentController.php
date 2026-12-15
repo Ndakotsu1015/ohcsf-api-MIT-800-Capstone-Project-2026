@@ -144,7 +144,7 @@ class EnrollmentController extends Controller
     private function authorize_(Request $request): void
     {
         if (! $request->user()->hasRole(...self::WRITERS)) {
-            abort(response()->json(['message' => 'Only HR enrollment officers can capture biometrics.'], 403));
+            abort(response()->json(['message' => 'Only DAR enrollment officers can capture biometrics.'], 403));
         }
     }
 }

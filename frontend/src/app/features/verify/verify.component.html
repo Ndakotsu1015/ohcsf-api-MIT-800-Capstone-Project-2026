@@ -1,7 +1,7 @@
 <div class="bg"><i></i><i></i><i></i></div>
 <div class="wrap">
   <header class="brand">
-    <span class="flag"><i></i><i></i><i></i></span>
+    <img class="flag" src="/ohcsf-logo.jpg" alt="OHCSF logo" />
     <div><b>Office of the Head of the Civil Service of the Federation</b><small>Document &amp; identity verification</small></div>
   </header>
 
@@ -59,7 +59,7 @@
             @for (t of d.timeline; track $index; let i = $index) { <li [style.--i]="i" [attr.data-s]="t.stage"><b>{{ t.title }}</b><small>{{ date(t.created_at) }}</small></li> }
           </ol>
         }
-        <p class="privacy"><app-icon name="lock" [size]="13" /> Personal details are withheld. Contact OHCSF HRM for official confirmation.</p>
+        <p class="privacy"><app-icon name="lock" [size]="13" /> Personal details are withheld. Contact OHCSF DAR for official confirmation.</p>
       </div>
     } @else {
       <div class="panel">

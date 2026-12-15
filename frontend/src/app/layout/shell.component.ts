@@ -38,7 +38,7 @@ export class ShellComponent implements OnInit {
   readonly pending = signal<Pending>({ deployments: 0, requests: 0, leave: 0, promotions: 0, tracker: 0, enrollment: 0 });
   readonly pendingTotal = computed(() => { const p = this.pending(); return p.deployments + p.requests + p.leave + p.promotions; });
   readonly today = new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  readonly closed = signal<Record<string, boolean>>(JSON.parse(localStorage.getItem('ohcsf.nav') ?? '{"HR Services":true}'));
+  readonly closed = signal<Record<string, boolean>>(JSON.parse(localStorage.getItem('ohcsf.nav') ?? '{"DAR Services":true}'));
 
   private readonly groups: NavGroup[] = [
     { title: 'Overview', items: [
@@ -63,7 +63,7 @@ export class ShellComponent implements OnInit {
       { label: 'MDAs & Structure', icon: 'landmark', link: '/organisation' },
       { label: 'Circulars & Memos', icon: 'megaphone', link: '/circulars' },
     ] },
-    { title: 'HR Services', collapsible: true, items: [
+    { title: 'DAR Services', collapsible: true, items: [
       { label: 'Staff Directory', icon: 'users', link: '/staff', roles: ADMINS },
       { label: 'Leave Management', icon: 'calendar-check', link: '/leave', badge: 'leave' },
       { label: 'Training & Capacity', icon: 'graduation', link: '/trainings' },

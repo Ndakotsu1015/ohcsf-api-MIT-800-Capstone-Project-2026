@@ -17,7 +17,7 @@ class User extends Authenticatable
         'hocsf' => 'Head of the Civil Service',
         'permanent_secretary' => 'Permanent Secretary',
         'director' => 'Director',
-        'hr_officer' => 'HR Officer',
+        'hr_officer' => 'DAR Officer',
         'staff' => 'Staff',
     ];
 

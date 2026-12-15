@@ -33,8 +33,7 @@
   border: 1px dashed var(--border-strong); box-shadow: var(--shadow); animation: fadeUp .5s .1s var(--ease) both; }
 .slip-top { display: flex; gap: 8px; align-items: center; align-self: stretch; padding-bottom: 10px; border-bottom: 1px dashed #cfd9d4; text-align: left; }
 .slip-top b { display: block; font-size: 14px; color: #00543a; } .slip-top small { font-size: 10.5px; color: #5b6b64; }
-.flag { width: 28px; height: 20px; border-radius: 4px; overflow: hidden; display: grid; grid-template-columns: repeat(3, 1fr); box-shadow: 0 0 0 1px #e3e9e6; }
-.flag i:nth-child(odd) { background: #008751; } .flag i:nth-child(2) { background: #fff; }
+.flag { width: 32px; height: 32px; object-fit: contain; flex: none; }
 .slip-ref { font-weight: 800; font-size: 13px; letter-spacing: .3px; }
 .slip-meta { font-size: 11.5px; color: #42524b; line-height: 1.45; }
 .slip-hint { font-size: 10.5px; color: #7a8a83; }

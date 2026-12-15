@@ -12,7 +12,7 @@ const DEMO = [
   { role: 'Head of Service', email: 'hos@ohcsf.gov.ng', icon: 'landmark' },
   { role: 'Perm. Secretary', email: 'ps@ohcsf.gov.ng', icon: 'briefcase' },
   { role: 'Director', email: 'director@ohcsf.gov.ng', icon: 'award' },
-  { role: 'HR Officer', email: 'hr@ohcsf.gov.ng', icon: 'users' },
+  { role: 'DAR Officer', email: 'hr@ohcsf.gov.ng', icon: 'users' },
   { role: 'Staff', email: 'staff@ohcsf.gov.ng', icon: 'user' },
 ];
 
@@ -38,7 +38,7 @@ export class LoginComponent {
 
   /** Floating portrait cards on the hero panel. */
   readonly faces = [
-    { seed: 11, g: 'Female', name: 'Mrs A. Okonkwo', role: 'Director, HRM', x: 8, y: 16, d: 0 },
+    { seed: 11, g: 'Female', name: 'Mrs A. Okonkwo', role: 'Director, DAR', x: 8, y: 16, d: 0 },
     { seed: 42, g: 'Male', name: 'Alh. M. Abubakar', role: 'Perm. Secretary', x: 58, y: 8, d: 1.2 },
     { seed: 77, g: 'Female', name: 'Dr T. Adeyemi', role: 'Chief Medical Officer', x: 62, y: 58, d: .6 },
     { seed: 23, g: 'Male', name: 'Engr E. Effiong', role: 'Asst. Director, ICT', x: 6, y: 64, d: 1.8 },
@@ -56,7 +56,7 @@ export class LoginComponent {
     this.error.set('');
     try {
       await this.auth.login(this.email, this.password);
-      this.toast.success(`Welcome back, ${this.auth.firstName()}`, 'You are signed in to OHCSF HRMS.');
+      this.toast.success(`Welcome back, ${this.auth.firstName()}`, 'You are signed in to OHCSF DEMS.');
       this.router.navigateByUrl('/dashboard');
     } catch (e) {
       this.error.set(errorMessage(e));

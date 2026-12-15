@@ -22,8 +22,7 @@ import { EmptyComponent, IconComponent, ModalComponent, PageHeaderComponent, Pag
     .item b { font-size: 13.5px; line-height: 1.35; }
     .reader { position: sticky; top: calc(var(--topbar-h) + 20px); overflow: hidden; }
     .letterhead { padding: 24px 30px; text-align: center; border-bottom: 3px double var(--border-strong); background: linear-gradient(180deg, var(--green-50), transparent); }
-    .letterhead .flag { width: 48px; height: 32px; margin: 0 auto 10px; display: flex; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-sm); }
-    .letterhead .flag i { flex: 1; background: #008751; } .letterhead .flag i:nth-child(2) { background: #fff; }
+    .letterhead .flag { display: block; width: 64px; height: 64px; margin: 0 auto 10px; object-fit: contain; }
     .letterhead h5 { font-family: 'Fraunces', serif; font-size: 16px; letter-spacing: .04em; text-transform: uppercase; }
     .letterhead p { font-size: 12px; color: var(--muted); }
     .doc { padding: 26px 34px 34px; animation: fadeUp .4s var(--ease) both; }

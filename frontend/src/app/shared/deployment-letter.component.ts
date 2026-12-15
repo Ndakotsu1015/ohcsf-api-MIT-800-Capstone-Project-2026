@@ -18,9 +18,7 @@ import { QrCodeComponent } from './qr-code.component';
     .paper::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 22px, rgba(0,135,81,.025) 22px 23px); pointer-events: none; }
     .wm { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%) rotate(-24deg); font: 800 82px 'Plus Jakarta Sans', sans-serif; color: rgba(0,135,81,.05); letter-spacing: 6px; white-space: nowrap; pointer-events: none; }
     header { text-align: center; border-bottom: 3px double #008751; padding-bottom: 14px; margin-bottom: 18px; position: relative; }
-    .crest { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center; background: radial-gradient(circle, #eefbf5, #d7f5e8); box-shadow: 0 0 0 3px #fff, 0 0 0 4px #c8a415; }
-    .crest .flag { width: 30px; height: 20px; display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px #cfd9d4; }
-    .flag i:nth-child(odd) { background: #008751; } .flag i:nth-child(2) { background: #fff; }
+    .crest { display: block; width: 72px; height: 72px; margin: 0 auto 8px; object-fit: contain; }
     header h2 { margin: 0; font-size: 17px; letter-spacing: .6px; color: #00543a; }
     header p { margin: 2px 0 0; font: 500 11.5px 'Plus Jakarta Sans', sans-serif; color: #5b6b64; }
     .meta { display: flex; justify-content: space-between; font: 600 12px 'Plus Jakarta Sans', sans-serif; margin-bottom: 16px; }
@@ -47,7 +45,7 @@ import { QrCodeComponent } from './qr-code.component';
     <div class="paper" #paper>
       <span class="wm">OHCSF · VERIFIED</span>
       <header>
-        <div class="crest"><span class="flag"><i></i><i></i><i></i></span></div>
+        <img class="crest" src="/ohcsf-logo.jpg" alt="OHCSF logo" />
         <h2>{{ s.get('org_name', 'Office of the Head of the Civil Service of the Federation').toUpperCase() }}</h2>
         <p>{{ s.get('office_address') }}</p>
       </header>

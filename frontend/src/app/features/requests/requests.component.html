@@ -66,7 +66,7 @@
         </div>
 
         <div class="slip" #slip>
-          <div class="slip-top"><span class="flag"><i></i><i></i><i></i></span><div><b>OHCSF</b><small>Re-deployment request slip</small></div></div>
+          <div class="slip-top"><img class="flag" src="/ohcsf-logo.jpg" alt="OHCSF logo" /><div><b>OHCSF</b><small>Re-deployment request slip</small></div></div>
           <app-qr [data]="verifyUrl(r.qr_token)" [size]="150" />
           <div class="slip-ref mono">{{ r.ref_no }}</div>
           <div class="slip-meta">{{ r.employee?.title }} {{ r.employee?.full_name }}<br />Submitted {{ date(r.created_at) }}</div>

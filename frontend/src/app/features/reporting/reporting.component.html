@@ -79,7 +79,7 @@
     @if (mine(); as d) {
       <div class="card mine">
         <div><span class="kicker">Your re-deployment letter</span><h3>Report to {{ d.to_ministry?.name }}</h3>
-          <p class="muted">{{ d.duty_station }}, {{ d.to_state?.name }} · by <b>{{ date(d.reporting_deadline) }}</b>. Show this QR to the HR desk officer when you arrive.</p>
+          <p class="muted">{{ d.duty_station }}, {{ d.to_state?.name }} · by <b>{{ date(d.reporting_deadline) }}</b>. Show this QR to the DAR desk officer when you arrive.</p>
           <a class="btn primary" routerLink="/redeployment" [queryParams]="{ id: d.id }"><app-icon name="file-text" [size]="15" /> Open my letter</a></div>
         <div class="bigqr"><app-qr [data]="verifyUrl(d.qr_token)" [size]="180" /><small class="mono">{{ d.ref_no }}</small></div>
       </div>

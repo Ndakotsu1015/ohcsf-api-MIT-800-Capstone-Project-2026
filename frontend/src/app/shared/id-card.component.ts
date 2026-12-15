@@ -20,8 +20,7 @@ import { QrCodeComponent } from './qr-code.component';
     .back { transform: rotateY(180deg); }
     .top { height: 30%; background: linear-gradient(120deg, #00543a, #008751 60%, #00a86b); color: #fff; padding: 10px 14px; display: flex; gap: 10px; align-items: center; position: relative; overflow: hidden; }
     .top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.22) 45%, transparent 60%); background-size: 200% 100%; animation: shimmerX 4.5s linear infinite; }
-    .flag { width: 30px; height: 30px; border-radius: 9px; display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden; box-shadow: 0 0 0 2px rgba(255,255,255,.6); flex: none; }
-    .flag i:nth-child(odd) { background: #008751; } .flag i:nth-child(2) { background: #fff; }
+    .flag { width: 34px; height: 34px; border-radius: 50%; background: #fff; object-fit: contain; box-shadow: 0 0 0 2px rgba(255,255,255,.6); flex: none; position: relative; z-index: 1; }
     .top b { display: block; font-size: 9.5px; letter-spacing: 1.2px; opacity: .85; }
     .top strong { display: block; font-size: 10.5px; line-height: 1.25; letter-spacing: .2px; }
     .body { display: grid; grid-template-columns: 30% 1fr; gap: 12px; padding: 12px 14px; height: 70%; }
@@ -49,7 +48,7 @@ import { QrCodeComponent } from './qr-code.component';
     <div class="wrap" #area>
       <div class="card3d" [class.flipped]="flipped()" (click)="flipped.set(!flipped())" title="Click to flip">
         <div class="face front">
-          <div class="top"><span class="flag"><i></i><i></i><i></i></span>
+          <div class="top"><img class="flag" src="/ohcsf-logo.jpg" alt="OHCSF logo" />
             <div><b>FEDERAL REPUBLIC OF NIGERIA</b><strong>OFFICE OF THE HEAD OF THE CIVIL SERVICE OF THE FEDERATION</strong></div></div>
           <div class="body">
             <div class="photo"><app-avatar [seed]="employee().id" [gender]="employee().gender" [photo]="employee().photo_url" [size]="200" /></div>

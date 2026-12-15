@@ -13,7 +13,7 @@ export const ROLES: { key: User['role']; label: string; color: string; desc: str
   { key: 'hocsf', label: 'Head of the Civil Service', color: 'var(--gold-500)', desc: 'Service-wide oversight & approvals' },
   { key: 'permanent_secretary', label: 'Permanent Secretary', color: 'var(--purple)', desc: 'Approves postings, leave, promotions' },
   { key: 'director', label: 'Director', color: 'var(--blue)', desc: 'Approves departmental requests' },
-  { key: 'hr_officer', label: 'HR Officer', color: 'var(--teal)', desc: 'Maintains nominal roll & records' },
+  { key: 'hr_officer', label: 'DAR Officer', color: 'var(--teal)', desc: 'Maintains nominal roll & records' },
   { key: 'staff', label: 'Staff', color: 'var(--muted)', desc: 'Self-service: profile, leave, training' },
 ];
 

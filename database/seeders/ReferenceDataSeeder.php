@@ -22,7 +22,7 @@ class ReferenceDataSeeder extends Seeder
 
     /** Departments found in every MDA, with their units. */
     private const COMMON_DEPARTMENTS = [
-        ['Human Resource Management', 'HRM', ['Appointments, Promotion & Discipline', 'Training & Staff Welfare', 'Records & Nominal Roll']],
+        ['Human Resource Management', 'DAR', ['Appointments, Promotion & Discipline', 'Training & Staff Welfare', 'Records & Nominal Roll']],
         ['Finance and Accounts', 'F&A', ['Payroll (IPPIS)', 'Final Accounts', 'Budget & Expenditure Control']],
         ['Planning, Research and Statistics', 'PRS', ['Policy Analysis', 'Data & Statistics', 'Monitoring & Evaluation']],
         ['Reform Coordination and Service Improvement', 'RCSI', ['SERVICOM', 'Innovation & Digitalisation']],
