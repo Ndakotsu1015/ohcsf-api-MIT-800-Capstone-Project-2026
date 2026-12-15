@@ -57,7 +57,7 @@ export class DeploymentDetailComponent {
     return n < 0 ? { text: `${-n} day${n === -1 ? '' : 's'} overdue`, cls: 'late' } : { text: n === 0 ? 'Due today' : `${n} day${n === 1 ? '' : 's'} left to report`, cls: n <= 3 ? 'soon' : 'ok' };
   }
 
-  // copy(text: string): void {
-  //   navigator.clipboard?.writeText(text).then(() => this.toast.success('Copied', text));
-  // }
+  copy(text: string): void {
+    navigator.clipboard?.writeText(text).then(() => this.toast.success('Copied', text));
+  }
 }
